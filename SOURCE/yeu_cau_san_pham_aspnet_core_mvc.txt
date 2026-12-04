@@ -1,0 +1,41 @@
+II. YÊU CẦU SẢN PHẨM (ASP.NET Core MVC)
+
+1. Yêu cầu chức năng
+Ứng dụng web ASP.NET Core MVC phải có tối thiểu 05 nhóm chức năng sau:
+• Quản lý dữ liệu chính: Thêm, sửa, xóa, xem chi tiết và hiển thị danh sách dưới dạng bảng HTML (<table> / DataTables) có tối thiểu 04 cột thông tin.
+• Quản lý dữ liệu liên quan: Thêm, sửa, xóa, hiển thị dữ liệu phụ/con và thể hiện rõ mối quan hệ với dữ liệu chính.
+• Tìm kiếm, lọc và sắp xếp: Tìm kiếm theo tối thiểu 02 tiêu chí (kết hợp lọc, sắp xếp qua query string/form/AJAX); sử dụng LINQ để truy vấn và hiển thị kết quả.
+• Quản lý nghiệp vụ/giao dịch: Thực hiện và theo dõi tối thiểu 01 nghiệp vụ phát sinh; lưu thông tin, trạng thái và chi tiết liên quan, đảm bảo tính nhất quán dữ liệu (sử dụng Transaction / EF Core).
+• Thống kê, báo cáo: Có tối thiểu 01 chức năng thống kê; sử dụng LINQ để nhóm, tổng hợp dữ liệu và hiển thị dưới dạng bảng hoặc biểu đồ (ví dụ: Chart.js).
+
+2. Yêu cầu giao diện
+• Sử dụng ASP.NET Core MVC (Razor Views, Layout chung, Partial Views, thanh điều hướng/menu rõ ràng).
+• Sử dụng các điều khiển nhập liệu, lựa chọn và hiển thị dữ liệu phù hợp (<form>, input, select, validation message, bảng dữ liệu).
+• Có thông báo kết quả (thành công/thất bại qua TempData/Alert/Toast), cảnh báo lỗi và hộp thoại xác nhận trước khi thực hiện thao tác quan trọng (như xóa dữ liệu hoặc đổi trạng thái nghiệp vụ).
+• Bố cục responsive, rõ ràng, nhất quán, dễ sử dụng trên trình duyệt.
+
+3. Yêu cầu cơ sở dữ liệu
+• Sử dụng SQL Server, có tối thiểu 03 bảng có quan hệ (1-n, n-n qua bảng trung gian...).
+• Thiết kế khóa chính (Primary Key), khóa ngoại (Foreign Key) và các ràng buộc dữ liệu cần thiết (NOT NULL, UNIQUE, CHECK, cascade/restrict hợp lý).
+• Có dữ liệu mẫu (Seed Data hoặc script SQL) đủ để thử nghiệm các chức năng quản lý, nghiệp vụ, tìm kiếm và thống kê.
+
+4. Yêu cầu sử dụng LINQ (bắt buộc)
+Phải sử dụng LINQ trong tối thiểu 05 tình huống xử lý dữ liệu thực tế, bao gồm:
+• Lọc dữ liệu theo điều kiện (Where).
+• Sắp xếp dữ liệu (OrderBy / OrderByDescending / ThenBy).
+• Lựa chọn hoặc chuyển đổi dữ liệu phục vụ hiển thị (Select sang ViewModel/DTO).
+• Truy vấn dữ liệu liên quan từ tối thiểu 02 bảng (Include/ThenInclude hoặc Join).
+• Nhóm dữ liệu và thực hiện thống kê/tổng hợp (GroupBy, Count, Sum, Average...).
+
+Các biểu thức LINQ phải được tích hợp trực tiếp vào chức năng của chương trình, không chỉ viết độc lập để minh họa. Khuyến khích sử dụng Entity Framework Core kết hợp LINQ.
+
+5. Yêu cầu kỹ thuật
+• Kiểm tra dữ liệu đầu vào ở cả phía client và server (Data Annotations, ModelState.IsValid); xử lý dữ liệu thiếu, sai định dạng, trùng lặp và các ràng buộc nghiệp vụ.
+• Xử lý ngoại lệ khi kết nối, truy vấn và cập nhật cơ sở dữ liệu (try-catch, middleware/error page); hiển thị thông báo dễ hiểu, không để ứng dụng crash đột ngột.
+• Áp dụng lập trình hướng đối tượng (OOP); tổ chức mã nguồn theo kiến trúc MVC/phân tầng rõ ràng (Controllers, Models/ViewModels, Services/Repositories, DbContext), tách biệt hợp lý giao diện, nghiệp vụ và truy cập dữ liệu.
+• Mã nguồn dễ đọc, đặt tên nhất quán theo chuẩn C#/.NET; có chú thích (XML comment / inline comment) cho các phương thức và xử lý quan trọng.
+
+6. Tính năng mở rộng (khuyến khích)
+• Đăng nhập, phân quyền (ASP.NET Core Identity hoặc Role/Claim-based authorization).
+• Xuất Excel/PDF, in báo cáo, biểu đồ thống kê.
+• Tìm kiếm nâng cao, phân trang (PaginatedList / thư viện phân trang), sao lưu/phục hồi dữ liệu hoặc các tính năng phù hợp với đề tài.
