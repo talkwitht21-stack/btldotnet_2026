@@ -1,0 +1,136 @@
+@model List<MenuItem>
+@{
+    ViewData["Title"] = "Quản lý Thực đơn và Phụ kiện";
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h3 class="fw-bold mb-0">Quản lý Thực đơn và Phụ kiện</h3>
+    <a asp-action="Create" class="btn btn-primary btn-sm">Thêm món hoặc phụ kiện mới</a>
+</div>
+
+<form asp-action="Index" method="get" class="filter-board-box">
+    <div class="filter-board-header">
+        Tìm kiếm, Lọc và Sắp xếp
+    </div>
+    <div class="filter-board-body">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Từ khóa (Mã / Tên món)</label>
+                <input type="text" name="search" value="@ViewBag.Search" class="form-control form-control-sm" placeholder="Nhập mã hoặc tên món" />
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Danh mục</label>
+                <select name="category" class="form-select form-select-sm">
+                    <option value="">-- Tất cả --</option>
+                    <option value="Drink" selected="@(ViewBag.Category == "Drink")">Đồ uống</option>
+                    <option value="Food" selected="@(ViewBag.Category == "Food")">Đồ ăn</option>
+                    <option value="Accessory" selected="@(ViewBag.Category == "Accessory")">Phụ kiện</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Tình trạng</label>
+                <select name="availableFilter" class="form-select form-select-sm">
+                    <option value="">-- Tất cả --</option>
+                    <option value="available" selected="@(ViewBag.AvailableFilter == "available")">Còn hàng</option>
+                    <option value="out" selected="@(ViewBag.AvailableFilter == "out")">Tạm hết</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Sắp xếp</label>
+                <select name="sort" class="form-select form-select-sm">
+                    <option value="code" selected="@(ViewBag.Sort == "code")">Mã món tăng dần</option>
+                    <option value="name" selected="@(ViewBag.Sort == "name")">Tên món tăng dần</option>
+                    <option value="price_asc" selected="@(ViewBag.Sort == "price_asc")">Giá bán tăng dần</option>
+                    <option value="price_desc" selected="@(ViewBag.Sort == "price_desc")">Giá bán giảm dần</option>
+                </select>
+            </div>
+
+            <div class="col-md-2 d-flex gap-1">
+                <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Lọc dữ liệu</button>
+                <a asp-action="Index" class="btn btn-outline-light btn-sm">Đặt lại</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <span class="text-muted small">Tổng số món: <strong class="text-white">@ViewBag.TotalItems</strong></span>
+</div>
+
+<div class="table-responsive table-board-wrapper mb-3">
+    <table class="table align-middle mb-0 table-board">
+        <thead>
+            <tr>
+                <th>Mã món</th>
+                <th>Tên món</th>
+                <th>Danh mục</th>
+                <th>Đơn vị tính</th>
+                <th class="text-end">Giá bán</th>
+                <th>Tình trạng</th>
+                <th>Kinh doanh</th>
+                <th class="text-end">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-3">Không có món nào phù hợp điều kiện lọc.</td>
+                </tr>
+            }
+            else
+            {
+                foreach (MenuItem item in Model)
+                {
+                    string catText = item.Category == "Drink" ? "Đồ uống" : item.Category == "Food" ? "Đồ ăn" : "Phụ kiện";
+                    <tr>
+                        <td class="fw-bold text-nowrap">@item.ItemCode</td>
+                        <td class="fw-semibold">@item.ItemName</td>
+                        <td><span class="badge bg-secondary bg-opacity-25 text-light border border-secondary">@catText</span></td>
+                        <td>@item.Unit</td>
+                        <td class="text-end text-nowrap">@item.SalePrice.ToString("N0") đồng</td>
+                        <td><span class="badge bg-secondary bg-opacity-25 text-light border border-secondary">@(item.IsAvailable ? "Còn hàng" : "Tạm hết")</span></td>
+                        <td>@(item.IsActive ? "Đang bán" : "Ngừng bán")</td>
+                        <td class="text-end text-nowrap">
+                            <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                                <a asp-action="Details" asp-route-id="@item.MenuItemId" class="btn btn-outline-light btn-sm">Chi tiết</a>
+                                <a asp-action="Edit" asp-route-id="@item.MenuItemId" class="btn btn-light text-dark btn-sm fw-semibold">Sửa</a>
+                                <form asp-action="ToggleAvailable" asp-route-id="@item.MenuItemId" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-light btn-sm">@(item.IsAvailable ? "Báo tạm hết" : "Mở còn hàng")</button>
+                                </form>
+                                <form asp-action="Delete" asp-route-id="@item.MenuItemId" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Xác nhận xóa hoặc ngừng kinh doanh món này?');">Xóa</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (totalPages > 1)
+{
+    <nav aria-label="Phân trang thực đơn">
+        <ul class="pagination pagination-sm mb-0">
+            @for (int i = 1; i <= totalPages; i++)
+            {
+                <li class="page-item @(i == currentPage ? "active" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-page="@i"
+                       asp-route-search="@ViewBag.Search"
+                       asp-route-category="@ViewBag.Category"
+                       asp-route-availableFilter="@ViewBag.AvailableFilter"
+                       asp-route-sort="@ViewBag.Sort">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

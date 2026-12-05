@@ -1,0 +1,57 @@
+@model MenuItem
+@{
+    ViewData["Title"] = "Chi tiết Món";
+}
+
+<h2>Chi tiết Món: @Model.ItemName (@Model.ItemCode)</h2>
+
+<ul>
+    <li><strong>Mã món:</strong> @Model.ItemCode</li>
+    <li><strong>Tên món:</strong> @Model.ItemName</li>
+    <li><strong>Danh mục:</strong> @Model.Category</li>
+    <li><strong>Đơn vị tính:</strong> @Model.Unit</li>
+    <li><strong>Giá bán hiện tại:</strong> @Model.SalePrice.ToString("N0") VNĐ</li>
+    <li><strong>Tình trạng phục vụ:</strong> @(Model.IsAvailable ? "Còn hàng" : "Tạm hết")</li>
+    <li><strong>Trạng thái kinh doanh:</strong> @(Model.IsActive ? "Đang kinh doanh" : "Ngừng bán")</li>
+</ul>
+
+<div class="d-flex gap-2 mb-3">
+    <a asp-action="Edit" asp-route-id="@Model.MenuItemId" class="btn btn-light text-dark btn-sm fw-semibold">Sửa thông tin món</a>
+    <a asp-action="Index" class="btn btn-outline-light btn-sm">Quay lại danh sách</a>
+</div>
+
+<hr />
+<h3>Lịch sử hóa đơn đã gọi món này (@Model.InvoiceDetails.Count lượt gọi)</h3>
+
+@if (Model.InvoiceDetails.Count == 0)
+{
+    <p>Món này chưa xuất hiện trong hóa đơn nào.</p>
+}
+else
+{
+    <table border="1" cellpadding="6" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Số hóa đơn</th>
+                <th>Ngày lập</th>
+                <th>Số lượng</th>
+                <th>Đơn giá lúc gọi</th>
+                <th>Thành tiền</th>
+                <th>Ghi chú</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (InvoiceDetail d in Model.InvoiceDetails.OrderByDescending(x => x.InvoiceDetailId))
+            {
+                <tr>
+                    <td>@(d.Invoice?.InvoiceCode ?? "-")</td>
+                    <td>@(d.Invoice?.CreatedAt.ToString("dd/MM/yyyy HH:mm") ?? "-")</td>
+                    <td>@d.Quantity</td>
+                    <td>@d.UnitPrice.ToString("N0") VNĐ</td>
+                    <td>@d.LineTotal.ToString("N0") VNĐ</td>
+                    <td>@(d.Note ?? "-")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

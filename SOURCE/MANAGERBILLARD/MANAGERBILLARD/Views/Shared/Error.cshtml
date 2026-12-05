@@ -1,0 +1,17 @@
+@{
+    ViewData["Title"] = "Thông báo lỗi";
+}
+
+<div class="text-center py-5">
+    <div class="display-3 text-danger mb-3">
+        <i class="bi bi-exclamation-octagon-fill"></i>
+    </div>
+    <span class="badge bg-danger mb-2 px-3 py-2">Mã trạng thái: @ViewBag.StatusCode</span>
+    <h2 class="fw-bold mb-2">Không thể thực hiện yêu cầu</h2>
+    <p class="text-muted mb-4">
+        Trang bạn tìm kiếm không tồn tại hoặc hệ thống gặp sự cố trong quá trình xử lý.
+    </p>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-success px-4">
+        <i class="bi bi-house-door me-1"></i> Quay về trang chủ
+    </a>
+</div>

@@ -1,0 +1,161 @@
+@{
+    bool isLoggedIn = User.Identity?.IsAuthenticated == true;
+    bool isAdmin = User.IsInRole("Manager");
+    bool canManageTables = isAdmin || User.HasClaim("Permission", "MANAGE_TABLES");
+    bool canManageMenu = isAdmin || User.HasClaim("Permission", "MANAGE_MENU");
+    bool canViewReport = isAdmin || User.HasClaim("Permission", "VIEW_REPORT");
+    string fullName = User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "";
+    string currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "Home";
+    string bgThemeClass = currentController switch
+    {
+        "Account" => "bg-theme-account",
+        "PlaySessions" => "bg-theme-playsessions",
+        "Bookings" => "bg-theme-bookings",
+        "Invoices" => "bg-theme-invoices",
+        "Customers" => "bg-theme-customers",
+        "BilliardTables" => "bg-theme-tables",
+        "PriceLists" => "bg-theme-pricelists",
+        "MenuItems" => "bg-theme-menuitems",
+        "Employees" or "RolePermissions" or "WorkShifts" => "bg-theme-staff",
+        "MaintenanceLogs" or "Reports" => "bg-theme-reports",
+        _ => ""
+    };
+}
+<!DOCTYPE html>
+<html lang="vi" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Quản Lý Quán Bi-A</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+</head>
+<body class="app-shell @bgThemeClass">
+    @if (isLoggedIn)
+    {
+        <!-- HEADER: Thanh điều hướng dọc bên trái (chỉ hiển thị sau khi đăng nhập) -->
+        <header class="sidebar-left navbar-billiard no-print">
+            <nav class="navbar navbar-expand-lg navbar-dark flex-lg-column align-items-stretch h-100 p-3">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-lg-3 pb-lg-2">
+                    <a class="navbar-brand d-flex align-items-center m-0 p-0" asp-controller="Home" asp-action="Index" title="Trang chủ">
+                        <i class="bi bi-8-circle-fill brand-ball-icon fs-3"></i>
+                    </a>
+
+                    <div class="dropdown user-top-dropdown flex-grow-1 min-w-0">
+                        <a class="nav-link dropdown-toggle px-2 py-1 d-flex align-items-center justify-content-between gap-1 border border-secondary bg-black bg-opacity-50"
+                           href="#"
+                           role="button"
+                           data-bs-toggle="dropdown"
+                           aria-expanded="false">
+                            <span class="text-truncate small fw-semibold">
+                                <i class="bi bi-person-circle text-aqua me-1"></i>@(User.Identity?.Name ?? fullName)
+                            </span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end w-100 mt-1">
+                            <li class="px-3 py-2 small border-bottom border-secondary">
+                                <div class="fw-semibold text-white text-truncate">@fullName</div>
+                                <span class="badge @(isAdmin ? "badge-aqua" : "bg-dark text-light border border-secondary") mt-1">
+                                    @(isAdmin ? "Admin" : "Nhân viên")
+                                </span>
+                            </li>
+                            <li>
+                                <a class="dropdown-item py-2 fw-semibold text-danger" asp-controller="Account" asp-action="Logout">
+                                    <i class="bi bi-box-arrow-right me-2"></i>Đăng xuất
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Mở menu">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                </div>
+
+                <div class="collapse navbar-collapse flex-lg-column align-items-stretch flex-grow-1" id="mainNavbar">
+                    <ul class="navbar-nav flex-column w-100 gap-1 mb-3">
+                        <!-- Nhóm 1: Vận hành bàn & thanh toán -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle px-2 py-2 d-flex justify-content-between align-items-center" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <span><i class="bi bi-controller me-2"></i>Vận hành quán</span>
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" asp-controller="PlaySessions" asp-action="Index"><i class="bi bi-grid-3x3-gap me-2"></i>Sơ đồ bàn &amp; Phiên chơi</a></li>
+                                <li><a class="dropdown-item" asp-controller="Bookings" asp-action="Index"><i class="bi bi-calendar-check me-2"></i>Đặt bàn trước</a></li>
+                                <li><a class="dropdown-item" asp-controller="Invoices" asp-action="Index"><i class="bi bi-receipt me-2"></i>Hóa đơn &amp; Thanh toán</a></li>
+                            </ul>
+                        </li>
+
+                        <!-- Nhóm 2: Khách hàng & Danh mục -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle px-2 py-2 d-flex justify-content-between align-items-center" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <span><i class="bi bi-collection me-2"></i>Khách &amp; Danh mục</span>
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" asp-controller="Customers" asp-action="Index"><i class="bi bi-people me-2"></i>Khách hàng &amp; Thành viên</a></li>
+                                @if (canManageTables)
+                                {
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-controller="BilliardTables" asp-action="Index"><i class="bi bi-table me-2"></i>Bàn chơi &amp; Khu vực</a></li>
+                                    <li><a class="dropdown-item" asp-controller="PriceLists" asp-action="Index"><i class="bi bi-tags me-2"></i>Bảng giá &amp; Combo</a></li>
+                                }
+                                @if (canManageMenu)
+                                {
+                                    <li><a class="dropdown-item" asp-controller="MenuItems" asp-action="Index"><i class="bi bi-cup-straw me-2"></i>Thực đơn &amp; Phụ kiện</a></li>
+                                }
+                            </ul>
+                        </li>
+
+                        <!-- Nhóm 3: Ca trực, Bảo trì & Nhân sự -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle px-2 py-2 d-flex justify-content-between align-items-center" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <span><i class="bi bi-gear me-2"></i>Quản trị &amp; Bảo trì</span>
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" asp-controller="WorkShifts" asp-action="Index"><i class="bi bi-clock-history me-2"></i>Ca trực &amp; Bàn giao</a></li>
+                                <li><a class="dropdown-item" asp-controller="MaintenanceLogs" asp-action="Index"><i class="bi bi-tools me-2"></i>Bảo trì &amp; Sự cố</a></li>
+                                @if (isAdmin)
+                                {
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-controller="Employees" asp-action="Index"><i class="bi bi-person-badge me-2"></i>Nhân viên</a></li>
+                                    <li><a class="dropdown-item" asp-controller="RolePermissions" asp-action="Index"><i class="bi bi-shield-lock me-2"></i>Phân quyền</a></li>
+                                }
+                            </ul>
+                        </li>
+
+                        <!-- Nhóm 4: Thống kê báo cáo -->
+                        @if (canViewReport)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link px-2 py-2" asp-controller="Reports" asp-action="Index">
+                                    <i class="bi bi-bar-chart-line me-2"></i>Thống kê
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </nav>
+        </header>
+    }
+
+    <!-- NỘI DUNG CHÍNH Ở GIỮA -->
+    <main class="main-content-area flex-grow-1 @(ViewData["CenterMain"] as bool? == true ? "d-flex flex-column justify-content-center" : "")">
+        <div class="container-fluid px-3 px-lg-4 py-4">
+            <partial name="_Alert" />
+            @if (ViewData["NoSurface"] as bool? == true)
+            {
+                @RenderBody()
+            }
+            else
+            {
+                <div class="main-surface">
+                    @RenderBody()
+                </div>
+            }
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

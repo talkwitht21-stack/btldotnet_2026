@@ -1,0 +1,84 @@
+@model Customer
+@{
+    ViewData["Title"] = "Chi tiết Khách hàng";
+}
+
+<h2>Hồ sơ Khách hàng: @Model.FullName</h2>
+
+<ul>
+    <li><strong>Họ và tên:</strong> @Model.FullName</li>
+    <li><strong>Số điện thoại:</strong> @Model.Phone</li>
+    <li><strong>Ngày sinh:</strong> @(Model.DateOfBirth?.ToString("dd/MM/yyyy") ?? "Chưa cập nhật")</li>
+    <li><strong>Hạng thành viên:</strong> @Model.MemberTier</li>
+    <li><strong>Điểm tích lũy hiện có:</strong> @Model.RewardPoints điểm</li>
+    <li><strong>Số dư trả trước hiện có:</strong> @Model.PrepaidBalance.ToString("N0") VNĐ</li>
+    <li><strong>Sở thích / Thói quen chơi:</strong> @(Model.PreferencesNote ?? "-")</li>
+    <li><strong>Ngày đăng ký:</strong> @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</li>
+</ul>
+
+<div class="d-flex gap-2 mb-3">
+    <a asp-action="Edit" asp-route-id="@Model.CustomerId" class="btn btn-light text-dark btn-sm fw-semibold">Sửa hồ sơ</a>
+    <a asp-action="Index" class="btn btn-outline-light btn-sm">Quay lại danh sách</a>
+</div>
+
+<hr />
+<form asp-action="TopUp" asp-route-id="@Model.CustomerId" method="post">
+    <fieldset>
+        <legend>Nạp thêm tiền vào Ví trả trước</legend>
+
+        <p>
+            <label for="amount">Số tiền nạp (VNĐ):</label><br />
+            <input type="number" id="amount" name="amount" min="1000" step="1000" value="100000" required />
+        </p>
+
+        <p>
+            <label for="note">Ghi chú giao dịch:</label><br />
+            <input type="text" id="note" name="note" size="45" placeholder="VD: Khách chuyển khoản nạp ví" />
+        </p>
+
+        <button type="submit" class="btn btn-primary btn-sm" onclick="return confirm('Xác nhận nạp số tiền này vào ví trả trước của khách?');">Xác nhận nạp ví</button>
+    </fieldset>
+</form>
+
+<hr />
+<h3>Lịch sử nạp/tiêu điểm &amp; biến động ví trả trước (@Model.CustomerTransactions.Count giao dịch)</h3>
+
+@if (Model.CustomerTransactions.Count == 0)
+{
+    <p>Khách hàng chưa có lịch sử giao dịch điểm hoặc ví trả trước.</p>
+}
+else
+{
+    <table border="1" cellpadding="6" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Thời điểm</th>
+                <th>Loại giao dịch</th>
+                <th>Biến động điểm</th>
+                <th>Biến động số dư</th>
+                <th>Hóa đơn liên quan</th>
+                <th>Nhân viên thực hiện</th>
+                <th>Ghi chú</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (CustomerTransaction tx in Model.CustomerTransactions.OrderByDescending(t => t.CreatedAt))
+            {
+                <tr>
+                    <td>@tx.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>
+                        @(tx.TransactionType == "EarnPoint" ? "Tích điểm"
+                        : tx.TransactionType == "RedeemPoint" ? "Đổi điểm"
+                        : tx.TransactionType == "TopUp" ? "Nạp ví trả trước"
+                        : "Thanh toán bằng ví")
+                    </td>
+                    <td>@(tx.PointsDelta > 0 ? "+" + tx.PointsDelta : tx.PointsDelta.ToString())</td>
+                    <td>@(tx.BalanceDelta > 0 ? "+" + tx.BalanceDelta.ToString("N0") : tx.BalanceDelta.ToString("N0")) VNĐ</td>
+                    <td>@(tx.Invoice?.InvoiceCode ?? "-")</td>
+                    <td>@(tx.Employee?.FullName ?? "-")</td>
+                    <td>@(tx.Note ?? "-")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

@@ -1,0 +1,79 @@
+@model BilliardTable
+@{
+    ViewData["Title"] = "Mở bàn chơi";
+    var customers = ViewBag.Customers as List<Customer> ?? new List<Customer>();
+    var priceLists = ViewBag.PriceLists as List<PriceList> ?? new List<PriceList>();
+    int? suggestedId = ViewBag.SuggestedPriceListId as int?;
+
+    string areaLabel = Model.Area switch
+    {
+        "Standard" => "Khu thường",
+        "VIP" => "Khu VIP",
+        "PrivateRoom" => "Phòng riêng",
+        _ => Model.Area
+    };
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="fw-bold mb-0">
+                <i class="bi bi-play-circle-fill text-success me-2"></i>Mở bàn trực tiếp
+            </h3>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Quay lại sơ đồ bàn
+            </a>
+        </div>
+
+        <div class="card border mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="fw-bold mb-0">@Model.TableName (@Model.TableCode)</h5>
+                    <span class="badge bg-success">@Model.Status</span>
+                </div>
+                <div class="text-muted small">
+                    <span class="me-3"><i class="bi bi-geo-alt me-1"></i>Khu vực: <strong>@areaLabel</strong></span>
+                    <span><i class="bi bi-table me-1"></i>Loại bàn: <strong>@Model.TableType</strong></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border shadow-sm">
+            <div class="card-body">
+                <form asp-action="Open" method="post">
+                    <input type="hidden" name="tableId" value="@Model.TableId" />
+
+                    <div class="mb-3">
+                        <label for="customerId" class="form-label fw-semibold">Khách hàng thành viên (để trống nếu là khách lẻ)</label>
+                        <select id="customerId" name="customerId" class="form-select">
+                            <option value="">-- Khách lẻ vãng lai --</option>
+                            @foreach (Customer c in customers)
+                            {
+                                <option value="@c.CustomerId">@c.FullName - @c.Phone (Hạng @c.MemberTier - Ví: @c.PrepaidBalance.ToString("N0") VNĐ)</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="priceListId" class="form-label fw-semibold">Chọn bảng giá áp dụng</label>
+                        <select id="priceListId" name="priceListId" class="form-select" required>
+                            @foreach (PriceList p in priceLists)
+                            {
+                                <option value="@p.PriceListId" selected="@(suggestedId.HasValue && suggestedId.Value == p.PriceListId)">
+                                    @p.PriceName - @p.HourlyRate.ToString("N0") VNĐ/giờ @(p.IsCombo ? $"(Combo {p.ComboHours:0.#}h: {p.ComboPrice:N0} VNĐ)" : "")
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success fw-semibold px-4" onclick="return confirm('Xác nhận mở bàn và bắt đầu tính giờ?');">
+                            <i class="bi bi-stopwatch me-1"></i>Bắt đầu tính giờ
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

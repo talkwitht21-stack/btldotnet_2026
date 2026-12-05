@@ -1,0 +1,37 @@
+@model Booking
+@{
+    ViewData["Title"] = "Nhận bàn đặt trước";
+    var priceLists = ViewBag.PriceLists as List<PriceList> ?? new List<PriceList>();
+    int? suggestedId = ViewBag.SuggestedPriceListId as int?;
+    string custName = Model.Customer != null ? Model.Customer.FullName : (Model.GuestName ?? "-");
+    string custPhone = Model.Customer != null ? Model.Customer.Phone : (Model.GuestPhone ?? "-");
+}
+
+<h2>Xác nhận Nhận bàn &amp; Mở phiên chơi</h2>
+
+<ul>
+    <li><strong>Mã đặt bàn:</strong> @Model.BookingCode</li>
+    <li><strong>Bàn:</strong> @Model.BilliardTable?.TableCode - @Model.BilliardTable?.TableName (@Model.BilliardTable?.Area / @Model.BilliardTable?.TableType)</li>
+    <li><strong>Khách hàng:</strong> @custName (@custPhone)</li>
+    <li><strong>Giờ hẹn:</strong> @Model.BookingTime.ToString("dd/MM/yyyy HH:mm")</li>
+    <li><strong>Tiền đặt cọc:</strong> @Model.DepositAmount.ToString("N0") VNĐ <em>(sẽ tự động khấu trừ sẵn vào mục Giảm giá trên hóa đơn)</em></li>
+</ul>
+
+<form asp-action="CheckIn" asp-route-id="@Model.BookingId" method="post">
+    <p>
+        <label for="priceListId">Chọn bảng giá áp dụng cho phiên chơi:</label><br />
+        <select id="priceListId" name="priceListId" required>
+            @foreach (PriceList p in priceLists)
+            {
+                <option value="@p.PriceListId" selected="@(suggestedId.HasValue && suggestedId.Value == p.PriceListId)">
+                    @p.PriceName - @p.HourlyRate.ToString("N0") VNĐ/giờ @(p.IsCombo ? $"(Combo {p.ComboHours:0.#}h: {p.ComboPrice:N0} VNĐ)" : "")
+                </option>
+            }
+        </select>
+    </p>
+
+    <p>
+        <button type="submit" onclick="return confirm('Xác nhận khách nhận bàn và bắt đầu tính giờ chơi?');">Nhận bàn &amp; Bắt đầu tính giờ</button> |
+        <a asp-action="Index">Quay lại</a>
+    </p>
+</form>

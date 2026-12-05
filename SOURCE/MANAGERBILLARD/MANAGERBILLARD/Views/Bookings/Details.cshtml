@@ -1,0 +1,42 @@
+@model Booking
+@{
+    ViewData["Title"] = "Chi tiết Đặt bàn";
+    string custName = Model.Customer != null ? Model.Customer.FullName : (Model.GuestName ?? "-");
+    string custPhone = Model.Customer != null ? Model.Customer.Phone : (Model.GuestPhone ?? "-");
+}
+
+<h2>Chi tiết Phiếu đặt bàn: @Model.BookingCode</h2>
+
+<ul>
+    <li><strong>Mã đặt bàn:</strong> @Model.BookingCode</li>
+    <li><strong>Bàn đặt:</strong> @(Model.BilliardTable?.TableName ?? "-") (@Model.BilliardTable?.TableCode)</li>
+    <li><strong>Khách hàng:</strong> @custName @(Model.Customer != null ? "(Thành viên)" : "(Khách vãng lai)")</li>
+    <li><strong>Số điện thoại:</strong> @custPhone</li>
+    <li><strong>Thời gian hẹn:</strong> @Model.BookingTime.ToString("dd/MM/yyyy HH:mm")</li>
+    <li><strong>Tiền đặt cọc:</strong> @Model.DepositAmount.ToString("N0") VNĐ</li>
+    <li><strong>Trạng thái:</strong> @Model.Status</li>
+    <li><strong>Nhân viên tiếp nhận:</strong> @(Model.CreatedByEmployee?.FullName ?? "-")</li>
+    <li><strong>Ngày tạo phiếu:</strong> @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</li>
+    <li><strong>Ghi chú:</strong> @(Model.Note ?? "-")</li>
+</ul>
+
+@if (Model.PlaySession != null)
+{
+    <hr />
+    <h3>Phiên chơi được mở từ phiếu đặt này</h3>
+    <p>
+        Mã phiên: <strong>@Model.PlaySession.SessionCode</strong> |
+        Giờ mở: <strong>@Model.PlaySession.StartTime.ToString("dd/MM/yyyy HH:mm")</strong> |
+        Trạng thái: <strong>@Model.PlaySession.Status</strong> |
+        <a asp-controller="PlaySessions" asp-action="Details" asp-route-id="@Model.PlaySession.SessionId">Xem phiên chơi</a>
+    </p>
+}
+
+<p>
+    @if (Model.Status == "Pending")
+    {
+        <a asp-action="CheckIn" asp-route-id="@Model.BookingId"><strong>Nhận bàn ngay</strong></a>
+        <span> | </span>
+    }
+    <a asp-action="Index">Quay lại danh sách</a>
+</p>

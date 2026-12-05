@@ -1,0 +1,351 @@
+@model RevenueReportViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Thống kê và Báo cáo Doanh thu";
+
+    // Chuẩn bị mảng dữ liệu truyền sang biểu đồ Chart.js
+    string dailyLabelsJson = JsonSerializer.Serialize(Model.DailyRevenue.Select(d => d.Date.ToString("dd/MM/yyyy")).ToList());
+    string dailyTableJson = JsonSerializer.Serialize(Model.DailyRevenue.Select(d => d.TableAmount).ToList());
+    string dailyMenuJson = JsonSerializer.Serialize(Model.DailyRevenue.Select(d => d.MenuAmount).ToList());
+
+    string areaLabelsJson = JsonSerializer.Serialize(Model.RevenueByArea.Select(a => a.Label).ToList());
+    string areaAmountsJson = JsonSerializer.Serialize(Model.RevenueByArea.Select(a => a.TotalAmount).ToList());
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h3 class="fw-bold mb-0">Thống kê và Báo cáo Hoạt động Quán Bi-A</h3>
+</div>
+
+<form asp-action="Index" method="get" class="filter-board-box no-print">
+    <div class="filter-board-header">
+        Chọn khoảng thời gian thống kê
+    </div>
+    <div class="filter-board-body">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label for="fromDate" class="form-label small fw-semibold mb-1">Từ ngày</label>
+                <input type="date" id="fromDate" name="fromDate" value="@Model.Filter.FromDate.ToString("yyyy-MM-dd")" class="form-control form-control-sm" required />
+            </div>
+
+            <div class="col-md-3">
+                <label for="toDate" class="form-label small fw-semibold mb-1">Đến ngày</label>
+                <input type="date" id="toDate" name="toDate" value="@Model.Filter.ToDate.ToString("yyyy-MM-dd")" class="form-control form-control-sm" required />
+            </div>
+
+            <div class="col-md-6 d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary btn-sm">Xem thống kê</button>
+                <a asp-action="ExportExcel"
+                   asp-route-fromDate="@Model.Filter.FromDate.ToString("yyyy-MM-dd")"
+                   asp-route-toDate="@Model.Filter.ToDate.ToString("yyyy-MM-dd")"
+                   class="btn btn-outline-light btn-sm">Xuất tệp Excel</a>
+                <button type="button" class="btn btn-outline-light btn-sm" onclick="window.print();">In báo cáo</button>
+            </div>
+        </div>
+    </div>
+</form>
+
+<h4 class="fw-bold mb-2">
+    Tổng quan và Biểu đồ trực quan (@Model.Filter.FromDate.ToString("dd/MM/yyyy") - @Model.Filter.ToDate.ToString("dd/MM/yyyy"))
+</h4>
+
+<div class="row g-3 align-items-stretch mb-4">
+    <div class="col-lg-5">
+        <div class="table-responsive table-board-wrapper h-100 mb-0">
+            <table class="table align-middle mb-0 table-board h-100">
+                <thead>
+                    <tr>
+                        <th>Chỉ số tổng quan</th>
+                        <th class="text-end">Giá trị</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Tổng doanh thu thực thu (Đã thanh toán)</td>
+                        <td class="text-end fw-bold text-aqua text-nowrap">@Model.TotalRevenue.ToString("N0") đồng</td>
+                    </tr>
+                    <tr>
+                        <td>Tiền giờ bàn</td>
+                        <td class="text-end text-nowrap">@Model.TotalTableAmount.ToString("N0") đồng</td>
+                    </tr>
+                    <tr>
+                        <td>Tiền món và phụ kiện</td>
+                        <td class="text-end text-nowrap">@Model.TotalMenuAmount.ToString("N0") đồng</td>
+                    </tr>
+                    <tr>
+                        <td>Số lượng hóa đơn đã thanh toán</td>
+                        <td class="text-end text-nowrap">@Model.InvoiceCount hóa đơn</td>
+                    </tr>
+                    <tr>
+                        <td>Doanh thu trung bình mỗi hóa đơn</td>
+                        <td class="text-end text-nowrap">@Model.AverageInvoiceAmount.ToString("N0") đồng</td>
+                    </tr>
+                    <tr>
+                        <td>Tổng công nợ chưa thu</td>
+                        <td class="text-end text-nowrap">@Model.TotalDebt.ToString("N0") đồng</td>
+                    </tr>
+                    <tr>
+                        <td>Tổng chi phí bảo trì trong kỳ</td>
+                        <td class="text-end text-nowrap">@Model.TotalMaintenanceCost.ToString("N0") đồng</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="filter-board-box h-100 mb-0">
+            <div class="filter-board-header">
+                Biểu đồ doanh thu trực quan
+            </div>
+            <div class="filter-board-body">
+                @if (!Model.HasData)
+                {
+                    <p class="text-muted mb-0"><em>Không có hóa đơn đã thanh toán nào trong khoảng ngày đã chọn để vẽ biểu đồ doanh thu.</em></p>
+                }
+                else
+                {
+                    <div class="row g-3 align-items-center">
+                        <div class="@(Model.RevenueByArea.Count > 0 ? "col-md-7" : "col-12")">
+                            <div class="small fw-semibold mb-2">Doanh thu Tiền giờ và Tiền món theo ngày</div>
+                            <canvas id="dailyRevenueChart" height="220"></canvas>
+                        </div>
+
+                        @if (Model.RevenueByArea.Count > 0)
+                        {
+                            <div class="col-md-5">
+                                <div class="small fw-semibold mb-2">Cơ cấu theo Khu vực bàn</div>
+                                <canvas id="areaRevenueChart" height="220"></canvas>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4 class="fw-bold mb-2">Bảng Doanh thu Chi tiết theo Ngày</h4>
+<div class="table-responsive table-board-wrapper mb-4">
+    <table class="table align-middle mb-0 table-board">
+        <thead>
+            <tr>
+                <th>Ngày thanh toán</th>
+                <th>Số hóa đơn</th>
+                <th class="text-end">Tiền giờ chơi</th>
+                <th class="text-end">Tiền món gọi thêm</th>
+                <th class="text-end">Thực thu (sau giảm giá)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.DailyRevenue.Count == 0)
+            {
+                <tr>
+                    <td colspan="5" class="text-center text-muted">Chưa có dữ liệu doanh thu trong khoảng ngày này.</td>
+                </tr>
+            }
+            else
+            {
+                foreach (DailyRevenueItem d in Model.DailyRevenue)
+                {
+                    <tr>
+                        <td>@d.Date.ToString("dd/MM/yyyy")</td>
+                        <td>@d.InvoiceCount</td>
+                        <td class="text-end">@d.TableAmount.ToString("N0") đồng</td>
+                        <td class="text-end">@d.MenuAmount.ToString("N0") đồng</td>
+                        <td class="text-end"><strong>@d.TotalAmount.ToString("N0") đồng</strong></td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+<h4 class="fw-bold mb-2">Doanh thu theo Khu vực và Loại bàn</h4>
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="table-responsive table-board-wrapper mb-0">
+            <table class="table align-middle mb-0 table-board">
+                <thead>
+                    <tr>
+                        <th>Khu vực</th>
+                        <th>Số phiên chơi đã thu tiền</th>
+                        <th class="text-end">Tổng doanh thu</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.RevenueByArea.Count == 0)
+                    {
+                        <tr><td colspan="3" class="text-center text-muted">Không có dữ liệu.</td></tr>
+                    }
+                    else
+                    {
+                        foreach (GroupRevenueItem item in Model.RevenueByArea)
+                        {
+                            <tr>
+                                <td>@item.Label</td>
+                                <td>@item.SessionCount phiên</td>
+                                <td class="text-end">@item.TotalAmount.ToString("N0") đồng</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="table-responsive table-board-wrapper mb-0">
+            <table class="table align-middle mb-0 table-board">
+                <thead>
+                    <tr>
+                        <th>Loại bàn</th>
+                        <th>Số phiên chơi đã thu tiền</th>
+                        <th class="text-end">Tổng doanh thu</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.RevenueByTableType.Count == 0)
+                    {
+                        <tr><td colspan="3" class="text-center text-muted">Không có dữ liệu.</td></tr>
+                    }
+                    else
+                    {
+                        foreach (GroupRevenueItem item in Model.RevenueByTableType)
+                        {
+                            <tr>
+                                <td>@item.Label</td>
+                                <td>@item.SessionCount phiên</td>
+                                <td class="text-end">@item.TotalAmount.ToString("N0") đồng</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<h4 class="fw-bold mb-2">Top 5 Món ăn, Đồ uống và Phụ kiện bán chạy</h4>
+<div class="table-responsive table-board-wrapper mb-4">
+    <table class="table align-middle mb-0 table-board">
+        <thead>
+            <tr>
+                <th>Tên món</th>
+                <th>Danh mục</th>
+                <th>Tổng số lượng bán</th>
+                <th class="text-end">Doanh thu món</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.TopMenuItems.Count == 0)
+            {
+                <tr><td colspan="4" class="text-center text-muted">Chưa có món bán ra trong khoảng ngày này.</td></tr>
+            }
+            else
+            {
+                foreach (TopMenuItem m in Model.TopMenuItems)
+                {
+                    <tr>
+                        <td>@m.ItemName</td>
+                        <td>@m.Category</td>
+                        <td>@m.QuantitySold</td>
+                        <td class="text-end">@m.Revenue.ToString("N0") đồng</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+<h4 class="fw-bold mb-2">Thống kê Chi phí Bảo trì theo Loại thiết bị</h4>
+<div class="table-responsive table-board-wrapper">
+    <table class="table align-middle mb-0 table-board">
+        <thead>
+            <tr>
+                <th>Loại thiết bị</th>
+                <th>Số phiếu bảo trì</th>
+                <th class="text-end">Tổng chi phí</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.MaintenanceCosts.Count == 0)
+            {
+                <tr><td colspan="3" class="text-center text-muted">Không phát sinh phiếu bảo trì trong khoảng ngày này.</td></tr>
+            }
+            else
+            {
+                foreach (MaintenanceCostItem m in Model.MaintenanceCosts)
+                {
+                    <tr>
+                        <td>@m.AssetTypeLabel</td>
+                        <td>@m.LogCount phiếu</td>
+                        <td class="text-end">@m.TotalCost.ToString("N0") đồng</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    @if (Model.HasData)
+    {
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+            Chart.defaults.color = '#ffffff';
+            Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.14)';
+
+            // 1. Biểu đồ Cột doanh thu theo ngày
+            const dailyCtx = document.getElementById('dailyRevenueChart');
+            if (dailyCtx) {
+                new Chart(dailyCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: @Html.Raw(dailyLabelsJson),
+                        datasets: [
+                            {
+                                label: 'Tiền giờ (đồng)',
+                                data: @Html.Raw(dailyTableJson),
+                                backgroundColor: 'rgba(0, 255, 255, 0.78)',
+                                borderColor: '#00ffff',
+                                borderWidth: 1
+                            },
+                            {
+                                label: 'Tiền món (đồng)',
+                                data: @Html.Raw(dailyMenuJson),
+                                backgroundColor: 'rgba(255, 255, 255, 0.78)',
+                                borderColor: '#ffffff',
+                                borderWidth: 1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true
+                    }
+                });
+            }
+
+            // 2. Biểu đồ Tròn cơ cấu theo khu vực
+            const areaCtx = document.getElementById('areaRevenueChart');
+            if (areaCtx) {
+                new Chart(areaCtx, {
+                    type: 'pie',
+                    data: {
+                        labels: @Html.Raw(areaLabelsJson),
+                        datasets: [{
+                            data: @Html.Raw(areaAmountsJson),
+                            backgroundColor: ['#00ffff', '#ffffff', '#64748b', '#0891b2'],
+                            borderColor: '#0a0f17',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true
+                    }
+                });
+            }
+        </script>
+    }
+}

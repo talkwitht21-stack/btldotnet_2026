@@ -1,0 +1,47 @@
+@model WorkShift
+@{
+    ViewData["Title"] = "Chốt ca & Bàn giao";
+    var otherEmployees = ViewBag.OtherEmployees as List<Employee> ?? new List<Employee>();
+}
+
+<h2>Chốt ca &amp; Bàn giao ca</h2>
+
+@if (ViewBag.Error != null)
+{
+    <p><strong>[Lỗi]:</strong> @ViewBag.Error</p>
+}
+
+<ul>
+    <li><strong>Nhân viên trực:</strong> @Model.Employee?.FullName</li>
+    <li><strong>Ngày trực:</strong> @Model.ShiftDate.ToString("dd/MM/yyyy") (@Model.ShiftName)</li>
+    <li><strong>Giờ nhận ca:</strong> @Model.CheckInTime?.ToString("dd/MM/yyyy HH:mm")</li>
+    <li><strong>Tiền mặt đầu ca:</strong> @Model.OpeningCash.ToString("N0") VNĐ</li>
+</ul>
+
+<form asp-action="Handover" asp-route-id="@Model.ShiftId" method="post">
+    <p>
+        <label for="closingCash">Tiền mặt kiểm đếm cuối ca (VNĐ):</label><br />
+        <input type="number" id="closingCash" name="closingCash" value="@Model.OpeningCash" min="0" step="1000" required />
+    </p>
+
+    <p>
+        <label for="handoverToEmployeeId">Nhân viên nhận bàn giao ca sau (nếu có):</label><br />
+        <select id="handoverToEmployeeId" name="handoverToEmployeeId">
+            <option value="">-- Không chọn --</option>
+            @foreach (Employee emp in otherEmployees)
+            {
+                <option value="@emp.EmployeeId">@emp.EmployeeCode - @emp.FullName</option>
+            }
+        </select>
+    </p>
+
+    <p>
+        <label for="handoverNote">Ghi chú bàn giao ca:</label><br />
+        <textarea id="handoverNote" name="handoverNote" rows="3" cols="50">@Model.HandoverNote</textarea>
+    </p>
+
+    <p>
+        <button type="submit" onclick="return confirm('Xác nhận chốt ca và lưu biên bản bàn giao?');">Chốt ca &amp; Bàn giao</button> |
+        <a asp-action="Index">Quay lại</a>
+    </p>
+</form>

@@ -1,0 +1,148 @@
+@model List<BilliardTable>
+@{
+    ViewData["Title"] = "Quản lý Bàn chơi và Khu vực";
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h3 class="fw-bold mb-0">Quản lý Bàn chơi và Khu vực</h3>
+    <a asp-action="Create" class="btn btn-primary btn-sm">Thêm bàn chơi mới</a>
+</div>
+
+<form asp-action="Index" method="get" class="filter-board-box">
+    <div class="filter-board-header">
+        Tìm kiếm, Lọc và Sắp xếp
+    </div>
+    <div class="filter-board-body">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Từ khóa (Mã / Tên bàn)</label>
+                <input type="text" name="search" value="@ViewBag.Search" class="form-control form-control-sm" placeholder="Nhập mã hoặc tên bàn" />
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Khu vực</label>
+                <select name="area" class="form-select form-select-sm">
+                    <option value="">-- Tất cả --</option>
+                    <option value="Standard" selected="@(ViewBag.Area == "Standard")">Khu thường</option>
+                    <option value="VIP" selected="@(ViewBag.Area == "VIP")">Khu VIP</option>
+                    <option value="PrivateRoom" selected="@(ViewBag.Area == "PrivateRoom")">Phòng riêng</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Loại bàn</label>
+                <select name="tableType" class="form-select form-select-sm">
+                    <option value="">-- Tất cả --</option>
+                    <option value="Pool" selected="@(ViewBag.TableType == "Pool")">Pool</option>
+                    <option value="Carom" selected="@(ViewBag.TableType == "Carom")">Carom / 3 băng</option>
+                    <option value="Snooker" selected="@(ViewBag.TableType == "Snooker")">Snooker</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Trạng thái</label>
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">-- Tất cả --</option>
+                    <option value="Available" selected="@(ViewBag.Status == "Available")">Trống</option>
+                    <option value="Playing" selected="@(ViewBag.Status == "Playing")">Đang chơi</option>
+                    <option value="Reserved" selected="@(ViewBag.Status == "Reserved")">Đặt trước</option>
+                    <option value="Maintenance" selected="@(ViewBag.Status == "Maintenance")">Đang bảo trì</option>
+                </select>
+            </div>
+
+            <div class="col-md-3 d-flex gap-1">
+                <select name="sort" class="form-select form-select-sm">
+                    <option value="code" selected="@(ViewBag.Sort == "code")">Mã bàn tăng dần</option>
+                    <option value="code_desc" selected="@(ViewBag.Sort == "code_desc")">Mã bàn giảm dần</option>
+                    <option value="name" selected="@(ViewBag.Sort == "name")">Tên bàn tăng dần</option>
+                    <option value="area" selected="@(ViewBag.Sort == "area")">Theo khu vực</option>
+                </select>
+                <button type="submit" class="btn btn-primary btn-sm text-nowrap">Lọc</button>
+                <a asp-action="Index" class="btn btn-outline-light btn-sm text-nowrap">Đặt lại</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <span class="text-muted small">Tổng số bàn: <strong class="text-white">@ViewBag.TotalItems</strong></span>
+</div>
+
+<div class="table-responsive table-board-wrapper mb-3">
+    <table class="table align-middle mb-0 table-board">
+        <thead>
+            <tr>
+                <th>Mã bàn</th>
+                <th>Tên bàn</th>
+                <th>Khu vực</th>
+                <th>Loại bàn</th>
+                <th>Trạng thái hiện tại</th>
+                <th>Hoạt động</th>
+                <th class="text-end">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-3">Không có bàn chơi nào phù hợp điều kiện lọc.</td>
+                </tr>
+            }
+            else
+            {
+                foreach (BilliardTable item in Model)
+                {
+                    string areaText = item.Area == "Standard" ? "Khu thường" : item.Area == "VIP" ? "Khu VIP" : "Phòng riêng";
+                    string typeText = item.TableType == "Carom" ? "Carom / 3 băng" : item.TableType;
+                    string statusText = item.Status == "Available" ? "Trống"
+                                      : item.Status == "Playing" ? "Đang chơi"
+                                      : item.Status == "Reserved" ? "Đặt trước"
+                                      : "Đang bảo trì";
+                    <tr>
+                        <td class="fw-bold text-nowrap">@item.TableCode</td>
+                        <td class="fw-semibold">@item.TableName</td>
+                        <td><span class="badge bg-secondary bg-opacity-25 text-light border border-secondary">@areaText</span></td>
+                        <td><span class="badge bg-secondary bg-opacity-25 text-light border border-secondary">@typeText</span></td>
+                        <td><span class="badge bg-secondary bg-opacity-25 text-light border border-secondary">@statusText</span></td>
+                        <td>@(item.IsActive ? "Đang sử dụng" : "Ngừng sử dụng")</td>
+                        <td class="text-end text-nowrap">
+                            <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                                <a asp-action="Details" asp-route-id="@item.TableId" class="btn btn-outline-light btn-sm">Chi tiết</a>
+                                <a asp-action="Edit" asp-route-id="@item.TableId" class="btn btn-light text-dark btn-sm fw-semibold">Sửa</a>
+                                @if (item.Status != "Playing")
+                                {
+                                    <form asp-action="Delete" asp-route-id="@item.TableId" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Xác nhận xóa hoặc ngừng sử dụng bàn này?');">Xóa</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (totalPages > 1)
+{
+    <nav aria-label="Phân trang bàn chơi">
+        <ul class="pagination pagination-sm mb-0">
+            @for (int i = 1; i <= totalPages; i++)
+            {
+                <li class="page-item @(i == currentPage ? "active" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-page="@i"
+                       asp-route-search="@ViewBag.Search"
+                       asp-route-area="@ViewBag.Area"
+                       asp-route-tableType="@ViewBag.TableType"
+                       asp-route-status="@ViewBag.Status"
+                       asp-route-sort="@ViewBag.Sort">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

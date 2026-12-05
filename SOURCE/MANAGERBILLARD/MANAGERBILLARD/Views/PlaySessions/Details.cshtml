@@ -1,0 +1,248 @@
+@model PlaySession
+@{
+    ViewData["Title"] = "Chi tiết Phiên chơi & Gọi món";
+    var menuItems = ViewBag.MenuItems as List<MenuItem> ?? new List<MenuItem>();
+    bool canEditTime = ViewBag.CanEditTime == true;
+    bool isPlaying = Model.Status == "Playing";
+    int currentMinutes = ViewBag.CurrentMinutes ?? Model.TotalMinutes;
+    decimal estimatedTableAmount = ViewBag.EstimatedTableAmount ?? 0m;
+    decimal menuAmount = Model.Invoice?.MenuAmount ?? 0m;
+    decimal discountAmount = Model.Invoice?.DiscountAmount ?? 0m;
+    decimal estimatedTotal = Math.Max(0, estimatedTableAmount + menuAmount - discountAmount);
+
+    string statusBadge = isPlaying ? "badge-aqua-solid" : (Model.Status == "Completed" ? "badge-aqua" : "bg-dark text-light border border-secondary");
+    string statusLabel = isPlaying ? "Đang chơi" : (Model.Status == "Completed" ? "Hoàn tất" : "Đã hủy");
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h3 class="fw-bold mb-1">
+            <i class="bi bi-stopwatch-fill text-primary me-2"></i>Phiên chơi: @Model.SessionCode
+            <span class="badge @statusBadge fs-6 align-middle ms-2">@statusLabel</span>
+        </h3>
+        <div class="text-muted small">
+            Bàn: <strong>@(Model.BilliardTable?.TableName ?? "-") (@Model.BilliardTable?.TableCode)</strong>
+            &nbsp;|&nbsp; Mở bởi: @(Model.OpenedByEmployee?.FullName ?? "-")
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        @if (isPlaying)
+        {
+            <a asp-controller="Invoices" asp-action="Checkout" asp-route-id="@Model.SessionId" class="btn btn-success fw-semibold">
+                <i class="bi bi-cash-coin me-1"></i>Chốt bàn &amp; Thanh toán ngay
+            </a>
+        }
+        else if (Model.Invoice != null)
+        {
+            <a asp-controller="Invoices" asp-action="Details" asp-route-id="@Model.Invoice.InvoiceId" class="btn btn-primary">
+                <i class="bi bi-receipt me-1"></i>Xem hóa đơn (@Model.Invoice.InvoiceCode)
+            </a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Quay lại sơ đồ bàn
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Cột trái: Thông tin phiên chơi, tạm tính & sửa giờ -->
+    <div class="col-lg-5">
+        <div class="card border shadow-sm mb-3">
+            <div class="card-header fw-semibold">
+                <i class="bi bi-info-circle me-1"></i>Thông tin phiên chơi
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0 small">
+                    <dt class="col-5 text-muted">Khách hàng:</dt>
+                    <dd class="col-7">@(Model.Customer != null ? $"{Model.Customer.FullName} ({Model.Customer.Phone} - {Model.Customer.MemberTier})" : "Khách lẻ")</dd>
+
+                    <dt class="col-5 text-muted">Bảng giá:</dt>
+                    <dd class="col-7">@(Model.PriceList?.PriceName ?? "-") (@Model.AppliedHourlyRate.ToString("N0") VNĐ/h)</dd>
+
+                    <dt class="col-5 text-muted">Giờ bắt đầu:</dt>
+                    <dd class="col-7 fw-semibold">@Model.StartTime.ToString("dd/MM/yyyy HH:mm")</dd>
+
+                    <dt class="col-5 text-muted">Giờ kết thúc:</dt>
+                    <dd class="col-7">@(Model.EndTime?.ToString("dd/MM/yyyy HH:mm") ?? "Đang chơi")</dd>
+
+                    <dt class="col-5 text-muted">Thời gian tính tiền:</dt>
+                    <dd class="col-7 fw-bold text-primary">@currentMinutes phút</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card border border-aqua shadow-sm mb-3">
+            <div class="card-header bg-black text-aqua border-bottom border-aqua fw-semibold">
+                <i class="bi bi-calculator me-1"></i>Tạm tính chi phí hiện tại
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Tiền giờ @(isPlaying ? "(tạm tính)" : ""):</span>
+                    <strong>@estimatedTableAmount.ToString("N0") VNĐ</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Tiền món gọi thêm:</span>
+                    <strong>@menuAmount.ToString("N0") VNĐ</strong>
+                </div>
+                @if (discountAmount > 0)
+                {
+                    <div class="d-flex justify-content-between text-danger mb-2">
+                        <span>Giảm giá / Tiền cọc (@Model.Invoice?.DiscountNote):</span>
+                        <strong>-@discountAmount.ToString("N0") VNĐ</strong>
+                    </div>
+                }
+                <hr class="my-2" />
+                <div class="d-flex justify-content-between fs-5 fw-bold text-success">
+                    <span>Tổng cộng dự kiến:</span>
+                    <span>@estimatedTotal.ToString("N0") VNĐ</span>
+                </div>
+            </div>
+        </div>
+
+        @if (isPlaying && canEditTime)
+        {
+            <div class="card border">
+                <div class="card-header fw-semibold small">
+                    <i class="bi bi-clock text-warning me-1"></i>Điều chỉnh giờ bắt đầu (Quyền EDIT_TIME)
+                </div>
+                <div class="card-body">
+                    <form asp-action="EditStartTime" method="post" class="row g-2 align-items-end">
+                        <input type="hidden" name="sessionId" value="@Model.SessionId" />
+                        <div class="col-sm-8">
+                            <label for="newStartTime" class="form-label small mb-1">Giờ bắt đầu mới</label>
+                            <input type="datetime-local"
+                                   id="newStartTime"
+                                   name="newStartTime"
+                                   value="@Model.StartTime.ToString("yyyy-MM-ddTHH:mm")"
+                                   class="form-control form-control-sm"
+                                   required />
+                        </div>
+                        <div class="col-sm-4">
+                            <button type="submit" class="btn btn-warning btn-sm w-100 fw-semibold" onclick="return confirm('Xác nhận điều chỉnh giờ bắt đầu của phiên chơi này?');">
+                                Lưu giờ mới
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Cột phải: Gọi thêm món & Danh sách món đã gọi -->
+    <div class="col-lg-7">
+        @if (isPlaying && Model.Invoice != null && Model.Invoice.PaymentStatus == "Unpaid")
+        {
+            <div class="card border shadow-sm mb-3">
+                <div class="card-header fw-semibold">
+                    <i class="bi bi-plus-circle-fill text-success me-1"></i>Gọi thêm món vào bàn
+                </div>
+                <div class="card-body">
+                    <form asp-action="AddItem" method="post" class="row g-2 align-items-end">
+                        <input type="hidden" name="sessionId" value="@Model.SessionId" />
+
+                        <div class="col-md-5">
+                            <label for="menuItemId" class="form-label small fw-semibold mb-1">Chọn món</label>
+                            <select id="menuItemId" name="menuItemId" class="form-select form-select-sm" required>
+                                @foreach (MenuItem m in menuItems)
+                                {
+                                    <option value="@m.MenuItemId">[@m.Category] @m.ItemName - @m.SalePrice.ToString("N0") VNĐ/@m.Unit</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-2">
+                            <label class="form-label small fw-semibold mb-1">Số lượng</label>
+                            <input type="number" name="quantity" value="1" min="1" max="100" class="form-control form-control-sm" required />
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold mb-1">Ghi chú</label>
+                            <input type="text" name="note" class="form-control form-control-sm" placeholder="Ít đá, ướp lạnh..." />
+                        </div>
+
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-success btn-sm w-100 fw-semibold">
+                                <i class="bi bi-plus-lg me-1"></i>Thêm
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        }
+
+        <div class="card border shadow-sm">
+            <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-cup-straw me-1"></i>Danh sách món đã gọi</span>
+                <span class="badge bg-secondary">@(Model.Invoice?.InvoiceDetails.Count ?? 0) món</span>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.Invoice == null || Model.Invoice.InvoiceDetails.Count == 0)
+                {
+                    <div class="p-4 text-center text-muted">Bàn này chưa gọi thêm món nào.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Tên món</th>
+                                    <th class="text-end">Đơn giá</th>
+                                    <th>Số lượng</th>
+                                    <th class="text-end">Thành tiền</th>
+                                    <th>Ghi chú</th>
+                                    @if (isPlaying && Model.Invoice.PaymentStatus == "Unpaid")
+                                    {
+                                        <th></th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (InvoiceDetail d in Model.Invoice.InvoiceDetails)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold">@(d.MenuItem?.ItemName ?? "-")</div>
+                                            <div class="small text-muted">@(d.MenuItem?.Unit ?? "-")</div>
+                                        </td>
+                                        <td class="text-end">@d.UnitPrice.ToString("N0")</td>
+                                        <td>
+                                            @if (isPlaying && Model.Invoice.PaymentStatus == "Unpaid")
+                                            {
+                                                <form asp-action="UpdateItemQuantity" method="post" class="d-flex gap-1">
+                                                    <input type="hidden" name="sessionId" value="@Model.SessionId" />
+                                                    <input type="hidden" name="invoiceDetailId" value="@d.InvoiceDetailId" />
+                                                    <input type="number" name="quantity" value="@d.Quantity" min="1" max="100" class="form-control form-control-sm" style="width: 68px;" />
+                                                    <button type="submit" class="btn btn-outline-primary btn-sm">Lưu</button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <span>@d.Quantity</span>
+                                            }
+                                        </td>
+                                        <td class="text-end fw-semibold">@d.LineTotal.ToString("N0") VNĐ</td>
+                                        <td class="small text-muted">@(d.Note ?? "-")</td>
+                                        @if (isPlaying && Model.Invoice.PaymentStatus == "Unpaid")
+                                        {
+                                            <td class="text-end">
+                                                <form asp-action="RemoveItem" method="post">
+                                                    <input type="hidden" name="sessionId" value="@Model.SessionId" />
+                                                    <input type="hidden" name="invoiceDetailId" value="@d.InvoiceDetailId" />
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Xóa món này khỏi hóa đơn?');">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

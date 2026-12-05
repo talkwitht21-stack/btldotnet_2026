@@ -1,0 +1,139 @@
+@model List<Invoice>
+@{
+    ViewData["Title"] = "Quản lý Hóa đơn & Thanh toán";
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+}
+
+<h2>Quản lý Hóa đơn &amp; Thanh toán</h2>
+
+<form asp-action="CreateRetail" method="post">
+    <p>
+        <button type="submit">+ Tạo hóa đơn mua lẻ (Khách không chơi bàn)</button>
+    </p>
+</form>
+
+<form asp-action="Index" method="get">
+    <fieldset>
+        <legend>Tìm kiếm và Lọc hóa đơn</legend>
+
+        <label>Số hóa đơn / Khách hàng:</label>
+        <input type="text" name="search" value="@ViewBag.Search" />
+
+        <label> | Trạng thái:</label>
+        <select name="paymentStatus">
+            <option value="">-- Tất cả --</option>
+            <option value="Unpaid" selected="@(ViewBag.PaymentStatus == "Unpaid")">Chưa thanh toán (Unpaid)</option>
+            <option value="Paid" selected="@(ViewBag.PaymentStatus == "Paid")">Đã thanh toán (Paid)</option>
+            <option value="Debt" selected="@(ViewBag.PaymentStatus == "Debt")">Ghi nợ (Debt)</option>
+            <option value="Cancelled" selected="@(ViewBag.PaymentStatus == "Cancelled")">Đã hủy (Cancelled)</option>
+        </select>
+
+        <label> | Phương thức:</label>
+        <select name="paymentMethod">
+            <option value="">-- Tất cả --</option>
+            <option value="Cash" selected="@(ViewBag.PaymentMethod == "Cash")">Tiền mặt</option>
+            <option value="BankTransfer" selected="@(ViewBag.PaymentMethod == "BankTransfer")">Chuyển khoản</option>
+            <option value="EWallet" selected="@(ViewBag.PaymentMethod == "EWallet")">Ví điện tử</option>
+            <option value="Card" selected="@(ViewBag.PaymentMethod == "Card")">Thẻ ngân hàng</option>
+            <option value="PrepaidBalance" selected="@(ViewBag.PaymentMethod == "PrepaidBalance")">Số dư trả trước</option>
+        </select>
+
+        <br /><br />
+        <label>Từ ngày:</label>
+        <input type="date" name="fromDate" value="@ViewBag.FromDate" />
+
+        <label> | Đến ngày:</label>
+        <input type="date" name="toDate" value="@ViewBag.ToDate" />
+
+        <button type="submit">Lọc hóa đơn</button>
+        <a asp-action="Index">Đặt lại</a>
+    </fieldset>
+</form>
+
+<p>Tổng số hóa đơn: <strong>@ViewBag.TotalItems</strong></p>
+
+<table border="1" cellpadding="6" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Số hóa đơn</th>
+            <th>Ngày lập</th>
+            <th>Bàn / Loại</th>
+            <th>Khách hàng</th>
+            <th>Tiền giờ</th>
+            <th>Tiền món</th>
+            <th>Giảm giá</th>
+            <th>Tổng tiền</th>
+            <th>Trạng thái / Phương thức</th>
+            <th>Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Count == 0)
+        {
+            <tr>
+                <td colspan="10">Không có hóa đơn nào phù hợp điều kiện lọc.</td>
+            </tr>
+        }
+        else
+        {
+            foreach (Invoice item in Model)
+            {
+                <tr>
+                    <td>@item.InvoiceCode</td>
+                    <td>@item.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@(item.PlaySession?.BilliardTable?.TableName ?? "Mua lẻ")</td>
+                    <td>@(item.Customer?.FullName ?? "Khách lẻ")</td>
+                    <td>@item.TableAmount.ToString("N0")</td>
+                    <td>@item.MenuAmount.ToString("N0")</td>
+                    <td>@item.DiscountAmount.ToString("N0")</td>
+                    <td><strong>@item.TotalAmount.ToString("N0") VNĐ</strong></td>
+                    <td>
+                        @(item.PaymentStatus == "Paid" ? "Đã TT"
+                        : item.PaymentStatus == "Unpaid" ? "Chưa TT"
+                        : item.PaymentStatus == "Debt" ? "GHI NỢ"
+                        : "Đã hủy")
+                        @if (!string.IsNullOrEmpty(item.PaymentMethod))
+                        {
+                            <span>(@item.PaymentMethod)</span>
+                        }
+                    </td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@item.InvoiceId">Chi tiết</a> |
+                        <a asp-action="Print" asp-route-id="@item.InvoiceId" target="_blank">In hóa đơn</a>
+                        @if (item.PaymentStatus == "Unpaid" && item.SessionId.HasValue)
+                        {
+                            <span> | </span>
+                            <a asp-action="Checkout" asp-route-id="@item.SessionId.Value"><strong>Chốt bàn</strong></a>
+                        }
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+@if (totalPages > 1)
+{
+    <p>
+        Trang @currentPage / @totalPages :
+        @for (int i = 1; i <= totalPages; i++)
+        {
+            if (i == currentPage)
+            {
+                <strong>[@i]</strong>
+            }
+            else
+            {
+                <a asp-action="Index"
+                   asp-route-page="@i"
+                   asp-route-search="@ViewBag.Search"
+                   asp-route-paymentStatus="@ViewBag.PaymentStatus"
+                   asp-route-paymentMethod="@ViewBag.PaymentMethod"
+                   asp-route-fromDate="@ViewBag.FromDate"
+                   asp-route-toDate="@ViewBag.ToDate">@i</a>
+            }
+            <span> </span>
+        }
+    </p>
+}

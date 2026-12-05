@@ -1,0 +1,70 @@
+@model PriceList
+@{
+    ViewData["Title"] = "Chi tiết Bảng giá";
+}
+
+<h2>Chi tiết Bảng giá: @Model.PriceName</h2>
+
+<ul>
+    <li><strong>Tên bảng giá:</strong> @Model.PriceName</li>
+    <li><strong>Khu vực:</strong> @Model.Area</li>
+    <li><strong>Loại bàn:</strong> @Model.TableType</li>
+    <li><strong>Loại ngày:</strong> @Model.DayType</li>
+    <li><strong>Khung giờ áp dụng:</strong> @Model.StartTime.ToString(@"hh\:mm") - @Model.EndTime.ToString(@"hh\:mm")</li>
+    <li><strong>Đơn giá theo giờ:</strong> @Model.HourlyRate.ToString("N0") VNĐ/giờ</li>
+    <li>
+        <strong>Gói Combo:</strong>
+        @if (Model.IsCombo && Model.ComboHours.HasValue && Model.ComboPrice.HasValue)
+        {
+            <span>Có (@Model.ComboHours.Value.ToString("0.#") giờ - @Model.ComboPrice.Value.ToString("N0") VNĐ)</span>
+        }
+        else
+        {
+            <span>Không áp dụng</span>
+        }
+    </li>
+    <li><strong>Trạng thái:</strong> @(Model.IsActive ? "Đang áp dụng" : "Ngừng áp dụng")</li>
+</ul>
+
+<div class="d-flex gap-2 mb-3">
+    <a asp-action="Edit" asp-route-id="@Model.PriceListId" class="btn btn-light text-dark btn-sm fw-semibold">Sửa bảng giá</a>
+    <a asp-action="Index" class="btn btn-outline-light btn-sm">Quay lại danh sách</a>
+</div>
+
+<hr />
+<h3>Các phiên chơi đã áp dụng bảng giá này (@Model.PlaySessions.Count phiên)</h3>
+
+@if (Model.PlaySessions.Count == 0)
+{
+    <p>Chưa có phiên chơi nào sử dụng bảng giá này.</p>
+}
+else
+{
+    <table border="1" cellpadding="6" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Mã phiên</th>
+                <th>Bàn chơi</th>
+                <th>Giờ bắt đầu</th>
+                <th>Giờ kết thúc</th>
+                <th>Tổng phút</th>
+                <th>Đơn giá chốt</th>
+                <th>Trạng thái</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (PlaySession s in Model.PlaySessions.OrderByDescending(x => x.StartTime))
+            {
+                <tr>
+                    <td>@s.SessionCode</td>
+                    <td>@(s.BilliardTable?.TableName ?? "-")</td>
+                    <td>@s.StartTime.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@(s.EndTime?.ToString("dd/MM/yyyy HH:mm") ?? "Đang chơi")</td>
+                    <td>@s.TotalMinutes phút</td>
+                    <td>@s.AppliedHourlyRate.ToString("N0") VNĐ</td>
+                    <td>@s.Status</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

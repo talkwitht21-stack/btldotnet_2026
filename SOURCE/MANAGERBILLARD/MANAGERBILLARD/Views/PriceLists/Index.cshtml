@@ -1,0 +1,164 @@
+@model List<PriceList>
+@{
+    ViewData["Title"] = "Quản lý Bảng giá và Gói combo";
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h3 class="fw-bold mb-0">Quản lý Bảng giá và Gói Combo</h3>
+    <a asp-action="Create" class="btn btn-primary btn-sm">Thêm bảng giá mới</a>
+</div>
+
+<form asp-action="Index" method="get" class="filter-board-box">
+    <div class="filter-board-header">
+        Tìm kiếm, Lọc và Sắp xếp
+    </div>
+    <div class="filter-board-body">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Tên bảng giá</label>
+                <input type="text" name="search" value="@ViewBag.Search" class="form-control form-control-sm" placeholder="Nhập tên bảng giá" />
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Khu vực</label>
+                <select name="area" class="form-select form-select-sm">
+                    <option value="">-- Tất cả --</option>
+                    <option value="Standard" selected="@(ViewBag.Area == "Standard")">Khu thường</option>
+                    <option value="VIP" selected="@(ViewBag.Area == "VIP")">Khu VIP</option>
+                    <option value="PrivateRoom" selected="@(ViewBag.Area == "PrivateRoom")">Phòng riêng</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Loại bàn</label>
+                <select name="tableType" class="form-select form-select-sm">
+                    <option value="">-- Tất cả --</option>
+                    <option value="Pool" selected="@(ViewBag.TableType == "Pool")">Pool</option>
+                    <option value="Carom" selected="@(ViewBag.TableType == "Carom")">Carom / 3 băng</option>
+                    <option value="Snooker" selected="@(ViewBag.TableType == "Snooker")">Snooker</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Loại ngày</label>
+                <select name="dayType" class="form-select form-select-sm">
+                    <option value="">-- Tất cả --</option>
+                    <option value="Weekday" selected="@(ViewBag.DayType == "Weekday")">Ngày thường</option>
+                    <option value="Weekend" selected="@(ViewBag.DayType == "Weekend")">Cuối tuần</option>
+                    <option value="All" selected="@(ViewBag.DayType == "All")">Mọi ngày</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Hình thức</label>
+                <select name="comboFilter" class="form-select form-select-sm">
+                    <option value="">-- Tất cả --</option>
+                    <option value="hourly" selected="@(ViewBag.ComboFilter == "hourly")">Tính giờ thường</option>
+                    <option value="combo" selected="@(ViewBag.ComboFilter == "combo")">Gói Combo</option>
+                </select>
+            </div>
+
+            <div class="col-md-2 d-flex gap-1">
+                <select name="sort" class="form-select form-select-sm">
+                    <option value="name" selected="@(ViewBag.Sort == "name")">Tên tăng dần</option>
+                    <option value="rate_asc" selected="@(ViewBag.Sort == "rate_asc")">Giá tăng dần</option>
+                    <option value="rate_desc" selected="@(ViewBag.Sort == "rate_desc")">Giá giảm dần</option>
+                    <option value="area" selected="@(ViewBag.Sort == "area")">Theo khu vực</option>
+                </select>
+                <button type="submit" class="btn btn-primary btn-sm text-nowrap">Lọc</button>
+                <a asp-action="Index" class="btn btn-outline-light btn-sm text-nowrap">Đặt lại</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <span class="text-muted small">Tổng số bảng giá: <strong class="text-white">@ViewBag.TotalItems</strong></span>
+</div>
+
+<div class="table-responsive table-board-wrapper mb-3">
+    <table class="table align-middle mb-0 table-board">
+        <thead>
+            <tr>
+                <th>Tên bảng giá</th>
+                <th>Khu vực</th>
+                <th>Loại bàn</th>
+                <th>Loại ngày</th>
+                <th>Khung giờ</th>
+                <th class="text-end">Giá theo giờ</th>
+                <th>Gói Combo</th>
+                <th>Trạng thái</th>
+                <th class="text-end">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr>
+                    <td colspan="9" class="text-center text-muted py-3">Không có bảng giá nào phù hợp điều kiện lọc.</td>
+                </tr>
+            }
+            else
+            {
+                foreach (PriceList item in Model)
+                {
+                    string areaText = item.Area == "Standard" ? "Khu thường" : item.Area == "VIP" ? "Khu VIP" : "Phòng riêng";
+                    string typeText = item.TableType == "Carom" ? "Carom / 3 băng" : item.TableType;
+                    string dayText = item.DayType == "Weekday" ? "Ngày thường" : item.DayType == "Weekend" ? "Cuối tuần" : "Mọi ngày";
+                    <tr>
+                        <td class="fw-bold">@item.PriceName</td>
+                        <td><span class="badge bg-secondary bg-opacity-25 text-light border border-secondary">@areaText</span></td>
+                        <td><span class="badge bg-secondary bg-opacity-25 text-light border border-secondary">@typeText</span></td>
+                        <td>@dayText</td>
+                        <td class="text-nowrap">@item.StartTime.ToString(@"hh\:mm") - @item.EndTime.ToString(@"hh\:mm")</td>
+                        <td class="text-end text-nowrap">@item.HourlyRate.ToString("N0") đồng</td>
+                        <td class="text-nowrap">
+                            @if (item.IsCombo && item.ComboHours.HasValue && item.ComboPrice.HasValue)
+                            {
+                                <span>@item.ComboHours.Value.ToString("0.#") giờ / @item.ComboPrice.Value.ToString("N0") đồng</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Không</span>
+                            }
+                        </td>
+                        <td><span class="badge bg-secondary bg-opacity-25 text-light border border-secondary">@(item.IsActive ? "Đang áp dụng" : "Ngừng áp dụng")</span></td>
+                        <td class="text-end text-nowrap">
+                            <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                                <a asp-action="Details" asp-route-id="@item.PriceListId" class="btn btn-outline-light btn-sm">Chi tiết</a>
+                                <a asp-action="Edit" asp-route-id="@item.PriceListId" class="btn btn-light text-dark btn-sm fw-semibold">Sửa</a>
+                                <form asp-action="Delete" asp-route-id="@item.PriceListId" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Xác nhận xóa hoặc ngừng áp dụng bảng giá này?');">Xóa</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (totalPages > 1)
+{
+    <nav aria-label="Phân trang bảng giá">
+        <ul class="pagination pagination-sm mb-0">
+            @for (int i = 1; i <= totalPages; i++)
+            {
+                <li class="page-item @(i == currentPage ? "active" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-page="@i"
+                       asp-route-search="@ViewBag.Search"
+                       asp-route-area="@ViewBag.Area"
+                       asp-route-tableType="@ViewBag.TableType"
+                       asp-route-dayType="@ViewBag.DayType"
+                       asp-route-comboFilter="@ViewBag.ComboFilter"
+                       asp-route-sort="@ViewBag.Sort">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

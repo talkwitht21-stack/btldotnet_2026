@@ -1,0 +1,73 @@
+@model Employee
+@{
+    ViewData["Title"] = "Thêm nhân viên mới";
+}
+
+<h2>Thêm nhân viên mới</h2>
+
+<div asp-validation-summary="All"></div>
+
+<form asp-action="Create" method="post">
+    <p>
+        <label asp-for="EmployeeCode"></label><br />
+        <input asp-for="EmployeeCode" />
+        <span asp-validation-for="EmployeeCode"></span>
+    </p>
+
+    <p>
+        <label asp-for="FullName"></label><br />
+        <input asp-for="FullName" />
+        <span asp-validation-for="FullName"></span>
+    </p>
+
+    <p>
+        <label asp-for="Phone"></label><br />
+        <input asp-for="Phone" />
+        <span asp-validation-for="Phone"></span>
+    </p>
+
+    <p>
+        <label asp-for="Username"></label><br />
+        <input asp-for="Username" />
+        <span asp-validation-for="Username"></span>
+    </p>
+
+    <p>
+        <label for="password">Mật khẩu đăng nhập (ít nhất 6 ký tự):</label><br />
+        <input type="password" id="password" name="password" required />
+    </p>
+
+    <p>
+        <label asp-for="Role"></label><br />
+        <select asp-for="Role">
+            <option value="Cashier">Thu ngân (Cashier)</option>
+            <option value="Staff">Phục vụ (Staff)</option>
+            <option value="Technician">Sửa chữa (Technician)</option>
+        </select>
+        <span asp-validation-for="Role"></span>
+    </p>
+
+    <p>
+        <label asp-for="EmploymentStatus"></label><br />
+        <select asp-for="EmploymentStatus">
+            <option value="Active">Đang làm việc</option>
+            <option value="OnLeave">Tạm nghỉ</option>
+            <option value="Resigned">Đã nghỉ việc</option>
+        </select>
+    </p>
+
+    <p>
+        <label asp-for="HireDate"></label><br />
+        <input asp-for="HireDate" type="date" />
+        <span asp-validation-for="HireDate"></span>
+    </p>
+
+    <p>
+        <button type="submit">Lưu nhân viên</button> |
+        <a asp-action="Index">Hủy</a>
+    </p>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

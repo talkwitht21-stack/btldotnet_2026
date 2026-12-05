@@ -1,0 +1,540 @@
+/* =========================================================
+   BILLIARD CLUB THEME - DARK MODE (ĐEN - TRẮNG - XANH AQUA)
+   ========================================================= */
+
+:root {
+    --theme-black: #000000;
+    --theme-dark: #0a0f17;
+    --theme-surface: #111824;
+    --theme-white: #ffffff;
+    --theme-aqua: #00ffff;
+    --theme-aqua-soft: rgba(0, 255, 255, 0.14);
+
+    --bs-primary: #00e5ff;
+    --bs-primary-rgb: 0, 229, 255;
+    --bs-success: #00e5ff;
+    --bs-success-rgb: 0, 229, 255;
+    --bs-warning: #ffffff;
+    --bs-warning-rgb: 255, 255, 255;
+    --bs-danger: #ef4444;
+    --bs-danger-rgb: 239, 68, 68;
+    --bs-link-color: #00ffff;
+    --bs-link-hover-color: #ffffff;
+
+    /* Bỏ bo góc trên toàn bộ thành phần */
+    --bs-border-radius: 0;
+    --bs-border-radius-sm: 0;
+    --bs-border-radius-lg: 0;
+    --bs-border-radius-xl: 0;
+    --bs-border-radius-xxl: 0;
+    --bs-border-radius-pill: 0;
+}
+
+.navbar-auth-zone,
+.main-surface,
+.login-card,
+.table-board-wrapper,
+.main-surface fieldset,
+.card,
+.card-header,
+.btn,
+.form-control,
+.form-select,
+.input-group-text,
+.badge,
+.alert,
+.dropdown-menu,
+.page-link,
+.rounded,
+.rounded-1,
+.rounded-2,
+.rounded-3,
+.rounded-pill {
+    border-radius: 0 !important;
+}
+
+/* 1. Bố cục 2 cột (Header dọc trái - Nội dung chính) & Nền tối theo từng trang */
+body.app-shell {
+    --page-bg-image: url('/images/bg-billiard.jpg');
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: #000000;
+    background-image: linear-gradient(135deg, rgba(0, 0, 0, 0.62) 0%, rgba(10, 15, 23, 0.68) 55%, rgba(0, 0, 0, 0.78) 100%),
+                      var(--page-bg-image);
+    background-size: cover;
+    background-position: center center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    color: #ffffff;
+}
+
+body.app-shell.bg-theme-account      { --page-bg-image: url('/images/bg-account.jpg'); }
+body.app-shell.bg-theme-playsessions { --page-bg-image: url('/images/bg-playsessions.jpg'); }
+body.app-shell.bg-theme-bookings     { --page-bg-image: url('/images/bg-bookings.jpg'); }
+body.app-shell.bg-theme-invoices     { --page-bg-image: url('/images/bg-invoices.jpg'); }
+body.app-shell.bg-theme-customers    { --page-bg-image: url('/images/bg-customers.jpg'); }
+body.app-shell.bg-theme-tables       { --page-bg-image: url('/images/bg-tables.jpg'); }
+body.app-shell.bg-theme-pricelists   { --page-bg-image: url('/images/bg-pricelists.jpg'); }
+body.app-shell.bg-theme-menuitems    { --page-bg-image: url('/images/bg-menuitems.jpg'); }
+body.app-shell.bg-theme-staff        { --page-bg-image: url('/images/bg-staff.jpg'); }
+body.app-shell.bg-theme-reports      { --page-bg-image: url('/images/bg-reports.jpg'); }
+
+.main-content-area {
+    min-width: 0;
+    position: relative;
+    z-index: 2;
+}
+
+/* 2. Header dọc bên trái không viền, opacity giảm dần từ trái sang phải */
+.sidebar-left.navbar-billiard {
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.92) 0%, rgba(10, 15, 23, 0.72) 55%, rgba(10, 15, 23, 0.22) 85%, rgba(10, 15, 23, 0) 100%);
+    border: none;
+    position: relative;
+    z-index: 10;
+}
+
+.sidebar-left .navbar-nav .dropdown-menu {
+    position: static !important;
+    transform: none !important;
+    width: 100%;
+    margin-top: 0.25rem;
+    margin-bottom: 0.25rem;
+    border: none;
+    border-left: 2px solid var(--theme-aqua);
+    background-color: rgba(0, 0, 0, 0.55);
+}
+
+.user-top-dropdown .dropdown-menu {
+    background-color: #05080d;
+    border: 1px solid var(--theme-aqua);
+    z-index: 1050;
+}
+
+.navbar-billiard .nav-link,
+.navbar-billiard .navbar-brand {
+    color: #ffffff !important;
+}
+
+.navbar-billiard .nav-link:hover,
+.navbar-billiard .dropdown-item:hover {
+    color: var(--theme-aqua) !important;
+    background-color: var(--theme-aqua-soft);
+}
+
+.navbar-billiard .dropdown-item {
+    color: #ffffff;
+    white-space: normal;
+}
+
+.navbar-auth-zone {
+    background-color: #05080d;
+    border: 1px solid var(--theme-aqua);
+    padding: 0.6rem;
+}
+
+@media (min-width: 992px) {
+    body.app-shell {
+        flex-direction: row;
+    }
+
+    .sidebar-left.navbar-billiard {
+        width: 265px;
+        flex-shrink: 0;
+        border: none;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+        z-index: 10;
+    }
+}
+
+.brand-ball-icon {
+    color: var(--theme-aqua) !important;
+}
+
+.home-ball-stage {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.home-login-btn {
+    pointer-events: auto;
+}
+
+.home-billiard-ball {
+    display: inline-block;
+    font-size: 11rem;
+    line-height: 1;
+    color: var(--theme-aqua);
+    opacity: 0.7;
+    filter: drop-shadow(0 0 24px rgba(0, 255, 255, 0.25));
+}
+
+/* 3. Ẩn nền vùng ngoài bảng; chỉ giữ nền tối (~80%) cho bảng, hộp lọc và thẻ đăng nhập */
+.main-surface {
+    background: transparent;
+    backdrop-filter: none;
+    border: none;
+    box-shadow: none;
+    color: #ffffff;
+    padding: 0.5rem 0;
+}
+
+.main-surface > h2,
+.main-surface > h3,
+.main-surface > h4,
+.main-surface > p,
+.main-surface > ul,
+.main-surface > div:not(.table-responsive):not(.table-board-wrapper):not(.filter-board-box):not(.card) {
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+.main-surface .text-muted {
+    color: #cbd5e1 !important;
+}
+
+.main-surface .card {
+    background-color: rgba(10, 15, 23, 0.80);
+}
+
+.login-card {
+    width: 100%;
+    max-width: 380px;
+    background: linear-gradient(145deg, rgba(17, 24, 36, 0.80) 0%, rgba(10, 15, 23, 0.80) 70%, rgba(0, 0, 0, 0.84) 100%);
+    border: 1px solid #2b384c;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
+    color: #ffffff;
+    overflow: hidden;
+}
+
+.login-card-header {
+    background: linear-gradient(135deg, #000000 0%, #0f1724 100%);
+    color: #ffffff;
+    border-bottom: 2px solid var(--theme-aqua);
+    padding: 1rem 1.25rem;
+}
+
+/* 4. Nút, Huy hiệu & Phân trang (Đen - Trắng - Xanh Aqua) */
+.btn-primary,
+.btn-success,
+.btn-aqua {
+    background-color: var(--theme-aqua);
+    border-color: var(--theme-aqua);
+    color: #000000;
+    font-weight: 600;
+}
+
+.btn-primary:hover,
+.btn-success:hover,
+.btn-aqua:hover,
+.btn-primary:focus,
+.btn-success:focus {
+    background-color: #ffffff;
+    border-color: #ffffff;
+    color: #000000;
+}
+
+.btn-outline-primary,
+.btn-outline-success {
+    color: var(--theme-aqua);
+    border-color: var(--theme-aqua);
+    background-color: transparent;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-success:hover {
+    background-color: var(--theme-aqua);
+    border-color: var(--theme-aqua);
+    color: #000000;
+}
+
+.btn-warning {
+    background-color: #ffffff;
+    border-color: #ffffff;
+    color: #000000;
+    font-weight: 600;
+}
+
+.btn-warning:hover {
+    background-color: var(--theme-aqua);
+    border-color: var(--theme-aqua);
+    color: #000000;
+}
+
+.badge-aqua {
+    background-color: var(--theme-aqua-soft);
+    color: var(--theme-aqua);
+    border: 1px solid var(--theme-aqua);
+}
+
+.badge-aqua-solid {
+    background-color: var(--theme-aqua);
+    color: #000000;
+    font-weight: 600;
+}
+
+.border-aqua {
+    border-color: var(--theme-aqua) !important;
+}
+
+.text-aqua {
+    color: var(--theme-aqua) !important;
+}
+
+.page-item.active .page-link {
+    background-color: var(--theme-aqua);
+    border-color: var(--theme-aqua);
+    color: #000000;
+    font-weight: 600;
+}
+
+.page-link {
+    color: #ffffff;
+    background-color: #0a0f17;
+    border-color: #334155;
+}
+
+.page-link:hover {
+    color: var(--theme-aqua);
+    background-color: #162233;
+    border-color: var(--theme-aqua);
+}
+
+/* 5. Đồng bộ format bảng Sơ đồ bàn cho toàn bộ bảng trong web (opacity ~80%) */
+.main-surface .table-responsive,
+.table-board-wrapper {
+    border: 1px solid #2b384c;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    background-color: rgba(10, 15, 23, 0.80);
+    margin-bottom: 1rem;
+}
+
+.main-surface table {
+    --bs-table-bg: transparent;
+    --bs-table-hover-bg: rgba(0, 255, 255, 0.08);
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid #2b384c;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    background-color: rgba(10, 15, 23, 0.80);
+    color: #ffffff;
+    margin-top: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.main-surface .table-responsive table,
+.table-board-wrapper table.table-board {
+    margin-top: 0;
+    margin-bottom: 0;
+    border: none;
+    box-shadow: none;
+    background-color: transparent;
+}
+
+.main-surface table th,
+.main-surface table td {
+    padding: 0.65rem 0.75rem;
+    border: 1px solid rgba(51, 65, 85, 0.85);
+    background-color: transparent !important;
+    color: #ffffff;
+    vertical-align: middle;
+}
+
+.main-surface table thead th {
+    background-color: rgba(0, 0, 0, 0.75) !important;
+    color: #ffffff;
+    border-bottom: 2px solid var(--theme-aqua);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.main-surface table tbody th {
+    background-color: rgba(0, 0, 0, 0.35) !important;
+    color: #e2e8f0;
+    font-weight: 600;
+}
+
+.main-surface table tbody tr {
+    background-color: transparent;
+    transform-origin: center center;
+    transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.main-surface table tbody tr:hover {
+    transform: scale(1.012);
+    position: relative;
+    z-index: 2;
+    background-color: rgba(0, 255, 255, 0.10) !important;
+    box-shadow: inset 3px 0 0 var(--theme-aqua), 0 4px 14px rgba(0, 255, 255, 0.16);
+}
+
+@media (min-width: 992px) {
+    .main-surface .table-responsive,
+    .table-board-wrapper {
+        overflow: visible;
+    }
+}
+
+.main-surface table .btn {
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.main-surface table .btn:not(:disabled):hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(0, 255, 255, 0.18);
+}
+
+.main-surface table td a:not(.btn) {
+    color: var(--theme-aqua);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.main-surface table td a:not(.btn):hover {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+/* 5b. Áp dụng format bảng cho toàn bộ ô tìm kiếm và lọc */
+.filter-board-box {
+    border: 1px solid #2b384c;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    background-color: rgba(10, 15, 23, 0.80);
+    margin-bottom: 1rem;
+}
+
+.filter-board-header {
+    background-color: rgba(0, 0, 0, 0.75);
+    color: #ffffff;
+    border-bottom: 2px solid var(--theme-aqua);
+    font-weight: 600;
+    padding: 0.65rem 0.75rem;
+}
+
+.filter-board-body {
+    padding: 0.9rem 0.75rem;
+}
+
+.filter-board-box .btn {
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.filter-board-box .btn:not(:disabled):hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(0, 255, 255, 0.18);
+}
+
+.main-surface fieldset {
+    border: 1px solid #2b384c;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    padding: 0 0 0.9rem 0;
+    background-color: rgba(10, 15, 23, 0.80);
+    margin-bottom: 1rem;
+}
+
+.main-surface legend {
+    float: left;
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    margin-bottom: 0.85rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #ffffff;
+    background-color: rgba(0, 0, 0, 0.75);
+    border-bottom: 2px solid var(--theme-aqua);
+}
+
+.main-surface fieldset > :not(legend) {
+    margin-left: 0.75rem;
+}
+
+.main-surface fieldset input[type="text"],
+.main-surface fieldset input[type="date"],
+.main-surface fieldset input[type="number"],
+.main-surface fieldset select {
+    background-color: #0a0f17;
+    color: #ffffff;
+    border: 1px solid #334155;
+    padding: 0.35rem 0.55rem;
+}
+
+.main-surface fieldset input:focus,
+.main-surface fieldset select:focus {
+    outline: none;
+    border-color: var(--theme-aqua);
+}
+
+.main-surface fieldset button[type="submit"] {
+    background-color: var(--theme-aqua);
+    border: 1px solid var(--theme-aqua);
+    color: #000000;
+    font-weight: 600;
+    padding: 0.35rem 0.85rem;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.main-surface fieldset button[type="submit"]:hover {
+    background-color: #ffffff;
+    border-color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(0, 255, 255, 0.18);
+}
+
+.main-surface fieldset a {
+    color: var(--theme-aqua);
+    text-decoration: none;
+    margin-left: 0.5rem;
+}
+
+.main-surface fieldset a:hover {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+/* 6. Thông báo lỗi kiểm tra dữ liệu (Validation) */
+.field-validation-error,
+.validation-summary-errors {
+    color: #f87171;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.input-validation-error {
+    border-color: #f87171 !important;
+}
+
+/* 7. Chế độ In */
+@media print {
+    body {
+        display: block !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+    }
+
+    header,
+    footer,
+    .no-print,
+    .btn {
+        display: none !important;
+    }
+
+    .main-surface,
+    .main-surface table,
+    .main-surface table th,
+    .main-surface table td {
+        box-shadow: none !important;
+        border-color: #dee2e6 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 0.35rem !important;
+    }
+}

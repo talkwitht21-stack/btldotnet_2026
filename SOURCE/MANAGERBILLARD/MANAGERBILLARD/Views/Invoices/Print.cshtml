@@ -1,0 +1,75 @@
+@model Invoice
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>In Hóa đơn @Model.InvoiceCode</title>
+</head>
+<body>
+    <h2>QUÁN BI-A BILLIARD MANAGER</h2>
+    <h3>PHIẾU THANH TOÁN HÓA ĐƠN</h3>
+    <hr />
+
+    <p>
+        <strong>Số hóa đơn:</strong> @Model.InvoiceCode<br />
+        <strong>Ngày lập:</strong> @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")<br />
+        <strong>Khách hàng:</strong> @(Model.Customer != null ? $"{Model.Customer.FullName} - {Model.Customer.Phone}" : "Khách lẻ")<br />
+        <strong>Thu ngân:</strong> @(Model.CollectedByEmployee?.FullName ?? "-")
+    </p>
+
+    @if (Model.PlaySession != null)
+    {
+        <p>
+            <strong>Bàn chơi:</strong> @Model.PlaySession.BilliardTable?.TableName (@Model.PlaySession.BilliardTable?.TableCode)<br />
+            <strong>Giờ vào:</strong> @Model.PlaySession.StartTime.ToString("dd/MM/yyyy HH:mm")<br />
+            <strong>Giờ ra:</strong> @(Model.PlaySession.EndTime?.ToString("dd/MM/yyyy HH:mm") ?? "Đang chơi")<br />
+            <strong>Tổng thời gian:</strong> @Model.PlaySession.TotalMinutes phút (Đơn giá: @Model.PlaySession.AppliedHourlyRate.ToString("N0") VNĐ/giờ)
+        </p>
+    }
+
+    @if (Model.InvoiceDetails.Count > 0)
+    {
+        <table border="1" cellpadding="5" cellspacing="0">
+            <thead>
+                <tr>
+                    <th>Món / Phụ kiện</th>
+                    <th>Số lượng</th>
+                    <th>Đơn giá</th>
+                    <th>Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (InvoiceDetail d in Model.InvoiceDetails)
+                {
+                    <tr>
+                        <td>@(d.MenuItem?.ItemName ?? "-")</td>
+                        <td>@d.Quantity</td>
+                        <td>@d.UnitPrice.ToString("N0")</td>
+                        <td>@d.LineTotal.ToString("N0")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <hr />
+    <p>
+        Tiền giờ chơi: <strong>@Model.TableAmount.ToString("N0") VNĐ</strong><br />
+        Tiền món gọi thêm: <strong>@Model.MenuAmount.ToString("N0") VNĐ</strong><br />
+        Giảm giá / Khấu trừ: <strong>-@Model.DiscountAmount.ToString("N0") VNĐ</strong><br />
+        <strong>TỔNG THANH TOÁN: @Model.TotalAmount.ToString("N0") VNĐ</strong><br />
+        Trạng thái: <strong>@Model.PaymentStatus</strong> @(string.IsNullOrEmpty(Model.PaymentMethod) ? "" : $"({Model.PaymentMethod})")
+    </p>
+
+    <hr />
+    <p><em>Xin cảm ơn và hẹn gặp lại Quý khách!</em></p>
+
+    <p>
+        <button type="button" onclick="window.print();">In hóa đơn này</button> |
+        <a asp-action="Details" asp-route-id="@Model.InvoiceId">Quay lại chi tiết hóa đơn</a>
+    </p>
+</body>
+</html>

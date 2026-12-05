@@ -1,0 +1,68 @@
+@model BilliardTable
+@{
+    ViewData["Title"] = "Sửa thông tin bàn chơi";
+}
+
+<h2>Sửa thông tin bàn chơi</h2>
+
+<div asp-validation-summary="All"></div>
+
+<form asp-action="Edit" asp-route-id="@Model.TableId" method="post">
+    <input type="hidden" asp-for="TableId" />
+
+    <p>
+        <label asp-for="TableCode"></label>:<br />
+        <input asp-for="TableCode" />
+        <span asp-validation-for="TableCode"></span>
+    </p>
+
+    <p>
+        <label asp-for="TableName"></label>:<br />
+        <input asp-for="TableName" />
+        <span asp-validation-for="TableName"></span>
+    </p>
+
+    <p>
+        <label asp-for="Area"></label>:<br />
+        <select asp-for="Area">
+            <option value="Standard">Khu thường (Standard)</option>
+            <option value="VIP">Khu VIP</option>
+            <option value="PrivateRoom">Phòng riêng (PrivateRoom)</option>
+        </select>
+        <span asp-validation-for="Area"></span>
+    </p>
+
+    <p>
+        <label asp-for="TableType"></label>:<br />
+        <select asp-for="TableType">
+            <option value="Pool">Pool</option>
+            <option value="Carom">Carom / 3 băng</option>
+            <option value="Snooker">Snooker</option>
+        </select>
+        <span asp-validation-for="TableType"></span>
+    </p>
+
+    <p>
+        <label asp-for="Status"></label>:<br />
+        <select asp-for="Status">
+            <option value="Available">Trống (Available)</option>
+            <option value="Playing">Đang chơi (Playing)</option>
+            <option value="Reserved">Đặt trước (Reserved)</option>
+            <option value="Maintenance">Đang bảo trì (Maintenance)</option>
+        </select>
+    </p>
+
+    <p>
+        <input asp-for="IsActive" />
+        <label asp-for="IsActive"></label>
+    </p>
+
+    <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-primary btn-sm">Cập nhật</button>
+        <a asp-action="Index" class="btn btn-outline-light btn-sm">Quay lại</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

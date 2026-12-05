@@ -1,0 +1,145 @@
+@model List<Booking>
+@{
+    ViewData["Title"] = "Quản lý Đặt bàn";
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h3 class="fw-bold mb-0">Quản lý Đặt bàn trước</h3>
+    <a asp-action="Create" class="btn btn-primary btn-sm">Tạo phiếu đặt bàn mới</a>
+</div>
+
+<form asp-action="Index" method="get" class="filter-board-box">
+    <div class="filter-board-header">
+        Tìm kiếm và Lọc lịch đặt
+    </div>
+    <div class="filter-board-body">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold mb-1">Từ khóa (Mã đặt bàn / Tên khách hàng / Số điện thoại)</label>
+                <input type="text" name="search" value="@ViewBag.Search" class="form-control form-control-sm" placeholder="Nhập mã đặt bàn, tên khách hàng hoặc số điện thoại" />
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Trạng thái</label>
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">-- Tất cả --</option>
+                    <option value="Pending" selected="@(ViewBag.Status == "Pending")">Chờ nhận</option>
+                    <option value="CheckedIn" selected="@(ViewBag.Status == "CheckedIn")">Đã nhận bàn</option>
+                    <option value="Cancelled" selected="@(ViewBag.Status == "Cancelled")">Đã hủy</option>
+                    <option value="NoShow" selected="@(ViewBag.Status == "NoShow")">Trễ hẹn</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Ngày hẹn</label>
+                <input type="date" name="bookingDate" value="@ViewBag.BookingDate" class="form-control form-control-sm" />
+            </div>
+
+            <div class="col-md-2 d-flex gap-1">
+                <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Lọc dữ liệu</button>
+                <a asp-action="Index" class="btn btn-outline-light btn-sm">Đặt lại</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <span class="text-muted small">Tổng số phiếu đặt bàn: <strong class="text-white">@ViewBag.TotalItems</strong></span>
+</div>
+
+<div class="table-responsive table-board-wrapper mb-3">
+    <table class="table align-middle mb-0 table-board">
+        <thead>
+            <tr>
+                <th>Mã đặt bàn</th>
+                <th>Bàn đặt</th>
+                <th>Khách hàng</th>
+                <th>Số điện thoại</th>
+                <th>Thời gian hẹn</th>
+                <th class="text-end">Tiền cọc</th>
+                <th>Trạng thái</th>
+                <th>Người tiếp nhận</th>
+                <th class="text-end">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr>
+                    <td colspan="9" class="text-center text-muted py-3">Không có phiếu đặt bàn nào phù hợp điều kiện lọc.</td>
+                </tr>
+            }
+            else
+            {
+                foreach (Booking item in Model)
+                {
+                    string custName = item.Customer != null ? item.Customer.FullName : (item.GuestName ?? "-");
+                    string custPhone = item.Customer != null ? item.Customer.Phone : (item.GuestPhone ?? "-");
+                    string statusText = item.Status == "Pending" ? "Chờ nhận"
+                                      : item.Status == "CheckedIn" ? "Đã nhận bàn"
+                                      : item.Status == "Cancelled" ? "Đã hủy"
+                                      : "Trễ hẹn";
+
+                    <tr>
+                        <td class="fw-bold text-nowrap">@item.BookingCode</td>
+                        <td>@(item.BilliardTable?.TableName ?? "-")</td>
+                        <td>
+                            @custName
+                            @if (item.Customer != null)
+                            {
+                                <span class="badge bg-secondary bg-opacity-25 text-light border border-secondary ms-1">Thành viên</span>
+                            }
+                        </td>
+                        <td class="text-nowrap">@custPhone</td>
+                        <td class="text-nowrap">@item.BookingTime.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="text-end text-nowrap">@item.DepositAmount.ToString("N0") đồng</td>
+                        <td class="text-nowrap">
+                            <span class="badge bg-secondary bg-opacity-25 text-light border border-secondary">@statusText</span>
+                        </td>
+                        <td>@(item.CreatedByEmployee?.FullName ?? "-")</td>
+                        <td class="text-end text-nowrap">
+                            <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                                <a asp-action="Details" asp-route-id="@item.BookingId" class="btn btn-outline-light btn-sm">Chi tiết</a>
+                                @if (item.Status == "Pending")
+                                {
+                                    <a asp-action="CheckIn" asp-route-id="@item.BookingId" class="btn btn-light text-dark btn-sm fw-semibold">Nhận bàn</a>
+                                    <form asp-action="ChangeStatus" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@item.BookingId" />
+                                        <input type="hidden" name="newStatus" value="NoShow" />
+                                        <button type="submit" class="btn btn-outline-light btn-sm" onclick="return confirm('Đánh dấu khách trễ hẹn cho phiếu này?');">Trễ hẹn</button>
+                                    </form>
+                                    <form asp-action="ChangeStatus" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@item.BookingId" />
+                                        <input type="hidden" name="newStatus" value="Cancelled" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Xác nhận hủy phiếu đặt bàn này?');">Hủy đặt</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (totalPages > 1)
+{
+    <nav aria-label="Phân trang lịch đặt bàn">
+        <ul class="pagination pagination-sm mb-0">
+            @for (int i = 1; i <= totalPages; i++)
+            {
+                <li class="page-item @(i == currentPage ? "active" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-page="@i"
+                       asp-route-search="@ViewBag.Search"
+                       asp-route-status="@ViewBag.Status"
+                       asp-route-bookingDate="@ViewBag.BookingDate">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

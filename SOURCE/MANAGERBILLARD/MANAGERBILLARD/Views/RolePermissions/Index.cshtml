@@ -1,0 +1,80 @@
+@model List<RolePermission>
+@{
+    ViewData["Title"] = "Phân quyền thao tác";
+
+    // Danh sách 4 vai trò (Mã SQL -> Tên hiển thị tiếng Việt)
+    var roles = new List<(string Code, string Label)>
+    {
+        ("Manager", "Admin (Manager)"),
+        ("Cashier", "Thu ngân (Cashier)"),
+        ("Staff", "Phục vụ (Staff)"),
+        ("Technician", "Sửa chữa (Technician)")
+    };
+
+    // Danh sách 7 quyền thao tác (Mã SQL -> Mô tả tiếng Việt)
+    var permissions = new List<(string Code, string Label)>
+    {
+        ("CANCEL_BILL", "Hủy hóa đơn"),
+        ("EDIT_TIME", "Sửa giờ phiên chơi"),
+        ("APPLY_DISCOUNT", "Áp dụng giảm giá"),
+        ("VIEW_REPORT", "Xem báo cáo thống kê"),
+        ("MANAGE_USERS", "Quản lý nhân sự & phân quyền"),
+        ("MANAGE_TABLES", "Quản lý bàn chơi & bảng giá"),
+        ("MANAGE_MENU", "Quản lý thực đơn")
+    };
+}
+
+<h2>Bảng Phân quyền Thao tác theo Vai trò</h2>
+<p>Tích chọn các quyền được phép thực hiện cho từng vai trò rồi nhấn <strong>Lưu phân quyền</strong>.</p>
+
+<form asp-action="Save" method="post">
+    <table border="1" cellpadding="8" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Quyền thao tác \ Vai trò</th>
+                @foreach (var role in roles)
+                {
+                    <th>@role.Label</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var perm in permissions)
+            {
+                <tr>
+                    <td>
+                        <strong>@perm.Label</strong><br />
+                        <small>(@perm.Code)</small>
+                    </td>
+
+                    @foreach (var role in roles)
+                    {
+                        bool isChecked = Model.Any(x => x.Role == role.Code && x.PermissionCode == perm.Code);
+                        bool isLockedAdminPerm = (role.Code == "Manager" && perm.Code == "MANAGE_USERS");
+                        string checkboxValue = role.Code + "|" + perm.Code;
+
+                        <td>
+                            @if (isLockedAdminPerm)
+                            {
+                                <input type="checkbox" checked disabled />
+                                <input type="hidden" name="selectedItems" value="@checkboxValue" />
+                                <small>(Cố định)</small>
+                            }
+                            else
+                            {
+                                <input type="checkbox"
+                                       name="selectedItems"
+                                       value="@checkboxValue"
+                                       checked="@isChecked" />
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <p>
+        <button type="submit" onclick="return confirm('Xác nhận lưu thay đổi bảng phân quyền?');">Lưu phân quyền</button>
+    </p>
+</form>

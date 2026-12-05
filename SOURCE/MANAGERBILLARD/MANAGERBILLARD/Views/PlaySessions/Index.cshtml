@@ -1,0 +1,286 @@
+@model List<PlaySession>
+@{
+    ViewData["Title"] = "Sơ đồ Bàn & Phiên chơi";
+    var activeTables = ViewBag.ActiveTables as List<BilliardTable> ?? new List<BilliardTable>();
+    var playingSessions = ViewBag.PlayingSessions as List<PlaySession> ?? new List<PlaySession>();
+    var pendingBookings = ViewBag.PendingBookings as List<Booking> ?? new List<Booking>();
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+
+    int availableCount = activeTables.Count(t => t.Status == "Available");
+    int playingCount = activeTables.Count(t => t.Status == "Playing");
+    int reservedCount = activeTables.Count(t => t.Status == "Reserved");
+    int maintenanceCount = activeTables.Count(t => t.Status == "Maintenance");
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h3 class="fw-bold mb-0">
+        Sơ đồ Trạng thái Bàn trực tiếp
+    </h3>
+    <div class="d-flex flex-wrap gap-2">
+        <span class="badge bg-secondary bg-opacity-25 text-light border border-secondary px-2 py-2">Tổng: @activeTables.Count</span>
+        <span class="badge bg-secondary bg-opacity-25 text-light border border-secondary px-2 py-2">Trống: @availableCount</span>
+        <span class="badge bg-secondary bg-opacity-25 text-light border border-secondary px-2 py-2">Đang chơi: @playingCount</span>
+        <span class="badge bg-secondary bg-opacity-25 text-light border border-secondary px-2 py-2">Đặt trước: @reservedCount</span>
+        <span class="badge bg-secondary bg-opacity-25 text-light border border-secondary px-2 py-2">Bảo trì: @maintenanceCount</span>
+    </div>
+</div>
+
+@if (activeTables.Count == 0)
+{
+    <div class="alert alert-secondary border">Hiện chưa có bàn chơi nào đang hoạt động.</div>
+}
+else
+{
+    <div class="table-responsive table-board-wrapper mb-4">
+        <table class="table align-middle mb-0 table-board">
+            <thead>
+                <tr>
+                    <th>Mã bàn</th>
+                    <th>Tên bàn</th>
+                    <th>Khu vực / Loại</th>
+                    <th>Trạng thái</th>
+                    <th>Thông tin phiên / Đặt bàn</th>
+                    <th class="text-end">Thao tác nhanh</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (BilliardTable t in activeTables)
+                {
+                    PlaySession? currentSession = playingSessions.FirstOrDefault(s => s.TableId == t.TableId);
+                    Booking? nextBooking = pendingBookings.FirstOrDefault(b => b.TableId == t.TableId);
+
+                    string statusText = t.Status switch
+                    {
+                        "Available" => "Trống",
+                        "Playing" => "Đang chơi",
+                        "Reserved" => "Đặt trước",
+                        _ => "Đang bảo trì"
+                    };
+
+                    string areaText = t.Area switch
+                    {
+                        "Standard" => "Khu thường",
+                        "VIP" => "Khu VIP",
+                        "PrivateRoom" => "Phòng riêng",
+                        _ => t.Area
+                    };
+
+                    string typeText = t.TableType == "Carom" ? "Carom / 3 băng" : t.TableType;
+
+                    <tr>
+                        <td class="fw-bold text-light text-nowrap">@t.TableCode</td>
+                        <td class="fw-semibold">@t.TableName</td>
+                        <td>
+                            <span class="badge bg-secondary bg-opacity-25 text-light border border-secondary me-1">@areaText</span>
+                            <span class="badge bg-secondary bg-opacity-25 text-light border border-secondary">@typeText</span>
+                        </td>
+                        <td class="text-nowrap">
+                            <span class="badge bg-secondary bg-opacity-25 text-light border border-secondary px-2 py-1">@statusText</span>
+                        </td>
+                        <td class="small">
+                            @if (currentSession != null)
+                            {
+                                int mins = Math.Max(1, (int)Math.Ceiling((DateTime.Now - currentSession.StartTime).TotalMinutes));
+                                <div>
+                                    <strong>@currentSession.SessionCode</strong>
+                                    <span class="text-muted">•</span>
+                                    @currentSession.StartTime.ToString("HH:mm")
+                                    (<span class="text-light fw-semibold">@mins phút</span>)
+                                </div>
+                                <div class="text-muted">
+                                    @(currentSession.Customer?.FullName ?? "Khách lẻ")
+                                    <span class="mx-1">|</span>
+                                    Tiền món: <strong class="text-light">@((currentSession.Invoice?.MenuAmount ?? 0).ToString("N0")) đồng</strong>
+                                </div>
+                            }
+                            else if (nextBooking != null)
+                            {
+                                string bkGuest = nextBooking.Customer != null ? nextBooking.Customer.FullName : (nextBooking.GuestName ?? "-");
+                                <div>
+                                    Hẹn lúc: <strong>@nextBooking.BookingTime.ToString("HH:mm dd/MM")</strong>
+                                </div>
+                                <div class="text-muted">Khách: @bkGuest</div>
+                            }
+                            else if (t.Status == "Available")
+                            {
+                                <span class="text-muted">Sẵn sàng phục vụ khách</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Bàn đang tạm ngưng bảo trì</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                                @if (t.Status == "Available")
+                                {
+                                    <a asp-action="Open" asp-route-tableId="@t.TableId" class="btn btn-light text-dark btn-sm fw-semibold">
+                                        Mở bàn ngay
+                                    </a>
+                                }
+                                else if (t.Status == "Reserved")
+                                {
+                                    if (nextBooking != null)
+                                    {
+                                        <a asp-controller="Bookings" asp-action="CheckIn" asp-route-id="@nextBooking.BookingId" class="btn btn-light text-dark btn-sm fw-semibold">
+                                            Nhận bàn đặt
+                                        </a>
+                                    }
+                                    <a asp-action="Open" asp-route-tableId="@t.TableId" class="btn btn-outline-light btn-sm">
+                                        Mở khách lẻ
+                                    </a>
+                                }
+                                else if (t.Status == "Playing" && currentSession != null)
+                                {
+                                    <a asp-action="Details" asp-route-id="@currentSession.SessionId" class="btn btn-outline-light btn-sm">
+                                        Gọi món / Chi tiết
+                                    </a>
+                                    <a asp-controller="Invoices" asp-action="Checkout" asp-route-id="@currentSession.SessionId" class="btn btn-light text-dark btn-sm fw-semibold">
+                                        Chốt và Thanh toán
+                                    </a>
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" disabled>
+                                        Không khả dụng
+                                    </button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<hr class="my-4" />
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0">
+        Lịch sử các Phiên chơi
+    </h4>
+    <span class="text-muted small">Tổng số phiên chơi: <strong>@ViewBag.TotalItems</strong></span>
+</div>
+
+<form asp-action="Index" method="get" class="filter-board-box">
+    <div class="filter-board-header">
+        Tìm kiếm và Lọc lịch sử phiên chơi
+    </div>
+    <div class="filter-board-body">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold mb-1">Bàn chơi</label>
+                <select name="tableId" class="form-select form-select-sm">
+                    <option value="">-- Tất cả bàn --</option>
+                    @foreach (BilliardTable t in activeTables)
+                    {
+                        <option value="@t.TableId" selected="@(ViewBag.TableId != null && (int)ViewBag.TableId == t.TableId)">
+                            @t.TableCode - @t.TableName
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Trạng thái</label>
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">-- Tất cả --</option>
+                    <option value="Playing" selected="@(ViewBag.Status == "Playing")">Đang chơi</option>
+                    <option value="Completed" selected="@(ViewBag.Status == "Completed")">Hoàn tất</option>
+                    <option value="Cancelled" selected="@(ViewBag.Status == "Cancelled")">Đã hủy</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Ngày mở bàn</label>
+                <input type="date" name="sessionDate" value="@ViewBag.SessionDate" class="form-control form-control-sm" />
+            </div>
+
+            <div class="col-md-2 d-flex gap-1">
+                <button type="submit" class="btn btn-primary btn-sm flex-grow-1">
+                    Lọc
+                </button>
+                <a asp-action="Index" class="btn btn-outline-light btn-sm">Đặt lại</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="table-responsive table-board-wrapper mb-3">
+    <table class="table align-middle mb-0 table-board">
+        <thead>
+            <tr>
+                <th>Mã phiên</th>
+                <th>Bàn chơi</th>
+                <th>Khách hàng</th>
+                <th>Giờ bắt đầu</th>
+                <th>Giờ kết thúc</th>
+                <th class="text-end">Tổng phút</th>
+                <th class="text-end">Đơn giá / giờ</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr>
+                    <td colspan="9" class="text-center text-muted py-3">Không có phiên chơi nào phù hợp điều kiện lọc.</td>
+                </tr>
+            }
+            else
+            {
+                foreach (PlaySession s in Model)
+                {
+                    string sBadge = s.Status == "Playing" ? "badge-aqua-solid"
+                                  : s.Status == "Completed" ? "badge-aqua"
+                                  : "bg-dark text-light border border-secondary";
+                    string sLabel = s.Status == "Playing" ? "Đang chơi"
+                                  : s.Status == "Completed" ? "Hoàn tất"
+                                  : "Đã hủy";
+
+                    <tr>
+                        <td class="fw-semibold">@s.SessionCode</td>
+                        <td>@(s.BilliardTable?.TableName ?? "-")</td>
+                        <td>@(s.Customer?.FullName ?? "Khách lẻ")</td>
+                        <td>@s.StartTime.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@(s.EndTime?.ToString("dd/MM/yyyy HH:mm") ?? "Đang chơi")</td>
+                        <td class="text-end">@s.TotalMinutes phút</td>
+                        <td class="text-end">@s.AppliedHourlyRate.ToString("N0") VNĐ</td>
+                        <td><span class="badge @sBadge">@sLabel</span></td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a asp-action="Details" asp-route-id="@s.SessionId" class="btn btn-outline-secondary btn-sm">Chi tiết</a>
+                                @if (s.Status == "Playing")
+                                {
+                                    <a asp-controller="Invoices" asp-action="Checkout" asp-route-id="@s.SessionId" class="btn btn-primary btn-sm">Chốt tiền</a>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (totalPages > 1)
+{
+    <nav aria-label="Phân trang phiên chơi">
+        <ul class="pagination pagination-sm mb-0">
+            @for (int i = 1; i <= totalPages; i++)
+            {
+                <li class="page-item @(i == currentPage ? "active" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-page="@i"
+                       asp-route-tableId="@ViewBag.TableId"
+                       asp-route-status="@ViewBag.Status"
+                       asp-route-sessionDate="@ViewBag.SessionDate">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

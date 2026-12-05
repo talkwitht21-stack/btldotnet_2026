@@ -1,0 +1,29 @@
+@model WorkShift
+@{
+    ViewData["Title"] = "Nhận ca trực";
+}
+
+<h2>Xác nhận Nhận ca trực</h2>
+
+@if (ViewBag.Error != null)
+{
+    <p><strong>[Lỗi]:</strong> @ViewBag.Error</p>
+}
+
+<ul>
+    <li><strong>Nhân viên trực:</strong> @Model.Employee?.FullName</li>
+    <li><strong>Ngày trực:</strong> @Model.ShiftDate.ToString("dd/MM/yyyy")</li>
+    <li><strong>Ca:</strong> @Model.ShiftName</li>
+</ul>
+
+<form asp-action="CheckIn" asp-route-id="@Model.ShiftId" method="post">
+    <p>
+        <label for="openingCash">Tiền mặt đầu ca trong két (VNĐ):</label><br />
+        <input type="number" id="openingCash" name="openingCash" value="@Model.OpeningCash" min="0" step="1000" required />
+    </p>
+
+    <p>
+        <button type="submit">Xác nhận nhận ca</button> |
+        <a asp-action="Index">Quay lại</a>
+    </p>
+</form>

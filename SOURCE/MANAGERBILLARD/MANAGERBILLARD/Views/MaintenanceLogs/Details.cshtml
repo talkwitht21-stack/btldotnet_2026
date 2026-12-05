@@ -1,0 +1,33 @@
+@model MaintenanceLog
+@{
+    ViewData["Title"] = "Chi tiết phiếu bảo trì";
+}
+
+<h2>Chi tiết phiếu bảo trì #@Model.MaintenanceId</h2>
+
+<ul>
+    <li><strong>Loại thiết bị:</strong> @Model.AssetType</li>
+    <li><strong>Tên thiết bị:</strong> @Model.AssetName</li>
+    <li>
+        <strong>Bàn liên quan:</strong>
+        @if (Model.BilliardTable != null)
+        {
+            <span>@Model.BilliardTable.TableCode - @Model.BilliardTable.TableName (Trạng thái bàn hiện tại: @Model.BilliardTable.Status)</span>
+        }
+        else
+        {
+            <span>Không gắn với bàn cụ thể (thiết bị / dụng cụ chung)</span>
+        }
+    </li>
+    <li><strong>Ngày thực hiện / ghi nhận:</strong> @Model.MaintenanceDate.ToString("dd/MM/yyyy HH:mm")</li>
+    <li><strong>Mô tả sự cố:</strong> @Model.IssueDescription</li>
+    <li><strong>Biện pháp đã xử lý:</strong> @(Model.ActionTaken ?? "Chưa xử lý")</li>
+    <li><strong>Chi phí:</strong> @Model.Cost.ToString("N0") VNĐ</li>
+    <li><strong>Người xử lý:</strong> @(Model.HandledByEmployee?.FullName ?? "-")</li>
+    <li><strong>Tiến độ:</strong> @Model.Status</li>
+</ul>
+
+<p>
+    <a asp-action="Edit" asp-route-id="@Model.MaintenanceId">Cập nhật phiếu</a> |
+    <a asp-action="Index">Quay lại danh sách</a>
+</p>

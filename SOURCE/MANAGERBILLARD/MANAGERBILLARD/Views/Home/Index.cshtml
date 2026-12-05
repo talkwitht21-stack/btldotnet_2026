@@ -1,0 +1,19 @@
+@{
+    ViewData["Title"] = "Trang chủ";
+    ViewData["NoSurface"] = true;
+    ViewData["CenterMain"] = true;
+}
+
+<div class="home-ball-stage text-center">
+    <div>
+        <i class="bi bi-8-circle-fill home-billiard-ball" aria-label="Bi-A"></i>
+    </div>
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <div class="mt-4">
+            <a asp-controller="Account" asp-action="Login" class="btn btn-primary btn-sm px-3 home-login-btn">
+                <i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập
+            </a>
+        </div>
+    }
+</div>

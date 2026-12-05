@@ -1,15 +1,23 @@
 is_global = true
 build_property.TargetFramework = net10.0
-build_property.TargetFrameworkIdentifier = .NETCoreApp
-build_property.TargetFrameworkVersion = v10.0
+build_property.TargetFramework = net10.0
+build_property.TargetPlatformMinVersion = 
 build_property.TargetPlatformMinVersion = 
 build_property.UsingMicrosoftNETSdkWeb = true
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.ProjectTypeGuids = 
 build_property.ProjectTypeGuids = 
 build_property.InvariantGlobalization = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
 build_property.PlatformNeutralAssembly = 
 build_property.EnforceExtendedAnalyzerRules = 
-build_property.EntryPointFilePath = 
+build_property.EnforceExtendedAnalyzerRules = 
 build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.TargetFrameworkIdentifier = .NETCoreApp
+build_property.TargetFrameworkVersion = v10.0
+build_property.EntryPointFilePath = 
 build_property.RootNamespace = MANAGERBILLARD
 build_property.RootNamespace = MANAGERBILLARD
 build_property.ProjectDir = E:\Project\test\BTLNET\SOURCE\MANAGERBILLARD\MANAGERBILLARD\
@@ -22,3 +30,203 @@ build_property.MSBuildProjectDirectory = E:\Project\test\BTLNET\SOURCE\MANAGERBI
 build_property._RazorSourceGeneratorDebug = 
 build_property.EffectiveAnalysisLevelStyle = 10.0
 build_property.EnableCodeStyleSeverity = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/Account/AccessDenied.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxBY2Nlc3NEZW5pZWQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/Account/Login.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxMb2dpbi5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/BilliardTables/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQmlsbGlhcmRUYWJsZXNcQ3JlYXRlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/BilliardTables/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQmlsbGlhcmRUYWJsZXNcRGV0YWlscy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/BilliardTables/Edit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQmlsbGlhcmRUYWJsZXNcRWRpdC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/BilliardTables/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQmlsbGlhcmRUYWJsZXNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/Bookings/CheckIn.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQm9va2luZ3NcQ2hlY2tJbi5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/Bookings/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQm9va2luZ3NcQ3JlYXRlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/Bookings/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQm9va2luZ3NcRGV0YWlscy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/Bookings/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQm9va2luZ3NcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/Customers/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ3VzdG9tZXJzXENyZWF0ZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/Customers/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ3VzdG9tZXJzXERldGFpbHMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/Customers/Edit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ3VzdG9tZXJzXEVkaXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/Customers/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQ3VzdG9tZXJzXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/Employees/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbG95ZWVzXENyZWF0ZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/Employees/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbG95ZWVzXERldGFpbHMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/Employees/Edit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbG95ZWVzXEVkaXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/Employees/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbG95ZWVzXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/Home/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/Invoices/Checkout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW52b2ljZXNcQ2hlY2tvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/Invoices/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW52b2ljZXNcRGV0YWlscy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/Invoices/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW52b2ljZXNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/Invoices/Print.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSW52b2ljZXNcUHJpbnQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/MaintenanceLogs/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWFpbnRlbmFuY2VMb2dzXENyZWF0ZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/MaintenanceLogs/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWFpbnRlbmFuY2VMb2dzXERldGFpbHMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/MaintenanceLogs/Edit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWFpbnRlbmFuY2VMb2dzXEVkaXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/MaintenanceLogs/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWFpbnRlbmFuY2VMb2dzXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/MenuItems/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVudUl0ZW1zXENyZWF0ZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/MenuItems/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVudUl0ZW1zXERldGFpbHMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/MenuItems/Edit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVudUl0ZW1zXEVkaXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/MenuItems/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVudUl0ZW1zXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/PlaySessions/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGxheVNlc3Npb25zXERldGFpbHMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/PlaySessions/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGxheVNlc3Npb25zXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/PlaySessions/Open.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGxheVNlc3Npb25zXE9wZW4uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/PriceLists/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJpY2VMaXN0c1xDcmVhdGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/PriceLists/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJpY2VMaXN0c1xEZXRhaWxzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/PriceLists/Edit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJpY2VMaXN0c1xFZGl0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/PriceLists/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJpY2VMaXN0c1xJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/Reports/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVwb3J0c1xJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/RolePermissions/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUm9sZVBlcm1pc3Npb25zXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/Shared/Error.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/Shared/_Alert.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9BbGVydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/Shared/_Layout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/Shared/_ValidationScriptsPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/WorkShifts/CheckIn.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcV29ya1NoaWZ0c1xDaGVja0luLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/WorkShifts/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcV29ya1NoaWZ0c1xDcmVhdGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/WorkShifts/Handover.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcV29ya1NoaWZ0c1xIYW5kb3Zlci5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/WorkShifts/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcV29ya1NoaWZ0c1xJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/_ViewImports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/test/BTLNET/SOURCE/MANAGERBILLARD/MANAGERBILLARD/Views/_ViewStart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdTdGFydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 

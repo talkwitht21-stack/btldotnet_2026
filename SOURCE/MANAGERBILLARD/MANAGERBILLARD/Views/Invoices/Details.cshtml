@@ -1,0 +1,201 @@
+@model Invoice
+@{
+    ViewData["Title"] = "Chi tiết Hóa đơn";
+    bool canCancelBill = ViewBag.CanCancelBill == true;
+    bool canApplyDiscount = ViewBag.CanApplyDiscount == true;
+    bool isOpenRetail = (Model.SessionId == null && Model.PaymentStatus == "Unpaid");
+    var menuItems = ViewBag.MenuItems as List<MenuItem> ?? new List<MenuItem>();
+    var customers = ViewBag.Customers as List<Customer> ?? new List<Customer>();
+}
+
+<h2>Chi tiết Hóa đơn: @Model.InvoiceCode</h2>
+
+<ul>
+    <li><strong>Số hóa đơn:</strong> @Model.InvoiceCode</li>
+    <li><strong>Ngày lập:</strong> @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</li>
+    <li>
+        <strong>Phiên chơi / Bàn:</strong>
+        @if (Model.PlaySession != null)
+        {
+            <span>@Model.PlaySession.BilliardTable?.TableName (Mã phiên: @Model.PlaySession.SessionCode - @Model.PlaySession.TotalMinutes phút)</span>
+        }
+        else
+        {
+            <span>Hóa đơn mua lẻ (không chơi bàn)</span>
+        }
+    </li>
+    <li><strong>Khách hàng:</strong> @(Model.Customer != null ? $"{Model.Customer.FullName} ({Model.Customer.Phone})" : "Khách lẻ")</li>
+    <li><strong>Tiền giờ:</strong> @Model.TableAmount.ToString("N0") VNĐ</li>
+    <li><strong>Tiền món:</strong> @Model.MenuAmount.ToString("N0") VNĐ</li>
+    <li><strong>Giảm giá:</strong> @Model.DiscountAmount.ToString("N0") VNĐ @(string.IsNullOrEmpty(Model.DiscountNote) ? "" : $"({Model.DiscountNote})")</li>
+    <li><strong>TỔNG CỘNG:</strong> <strong>@Model.TotalAmount.ToString("N0") VNĐ</strong></li>
+    <li><strong>Trạng thái thanh toán:</strong> @Model.PaymentStatus</li>
+    <li><strong>Phương thức thanh toán:</strong> @(Model.PaymentMethod ?? "-")</li>
+    <li><strong>Thời điểm thu tiền:</strong> @(Model.PaidAt?.ToString("dd/MM/yyyy HH:mm") ?? "-")</li>
+    <li><strong>Nhân viên thu tiền:</strong> @(Model.CollectedByEmployee?.FullName ?? "-")</li>
+</ul>
+
+<p>
+    <a asp-action="Print" asp-route-id="@Model.InvoiceId" target="_blank"><strong>In hóa đơn</strong></a> |
+    @if (Model.PaymentStatus == "Unpaid" && Model.SessionId.HasValue)
+    {
+        <a asp-action="Checkout" asp-route-id="@Model.SessionId.Value"><strong>Chốt bàn &amp; Thanh toán</strong></a>
+        <span> | </span>
+    }
+    <a asp-action="Index">Quay lại danh sách hóa đơn</a>
+</p>
+
+@if (canCancelBill && (Model.PaymentStatus == "Unpaid" || Model.PaymentStatus == "Debt"))
+{
+    <form asp-action="Cancel" asp-route-id="@Model.InvoiceId" method="post">
+        <button type="submit" onclick="return confirm('CẢNH BÁO: Bạn có chắc chắn muốn HỦY hóa đơn này?');">Hủy hóa đơn (CANCEL_BILL)</button>
+    </form>
+}
+
+<hr />
+<h3>Danh sách món trên hóa đơn (@Model.InvoiceDetails.Count dòng)</h3>
+
+@if (isOpenRetail)
+{
+    <form asp-action="AddRetailItem" method="post">
+        <fieldset>
+            <legend>+ Thêm món vào hóa đơn mua lẻ</legend>
+            <input type="hidden" name="invoiceId" value="@Model.InvoiceId" />
+
+            <label>Chọn món:</label>
+            <select name="menuItemId" required>
+                @foreach (MenuItem m in menuItems)
+                {
+                    <option value="@m.MenuItemId">@m.ItemName - @m.SalePrice.ToString("N0") VNĐ / @m.Unit</option>
+                }
+            </select>
+
+            <label> | Số lượng:</label>
+            <input type="number" name="quantity" value="1" min="1" max="100" required />
+
+            <label> | Ghi chú:</label>
+            <input type="text" name="note" />
+
+            <button type="submit">Thêm món</button>
+        </fieldset>
+    </form>
+}
+
+@if (Model.InvoiceDetails.Count == 0)
+{
+    <p>Không có món gọi thêm trên hóa đơn này.</p>
+}
+else
+{
+    <table border="1" cellpadding="6" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Tên món</th>
+                <th>Đơn vị</th>
+                <th>Số lượng</th>
+                <th>Đơn giá</th>
+                <th>Thành tiền</th>
+                <th>Ghi chú</th>
+                @if (isOpenRetail)
+                {
+                    <th>Thao tác</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (InvoiceDetail d in Model.InvoiceDetails)
+            {
+                <tr>
+                    <td>@(d.MenuItem?.ItemName ?? "-")</td>
+                    <td>@(d.MenuItem?.Unit ?? "-")</td>
+                    <td>@d.Quantity</td>
+                    <td>@d.UnitPrice.ToString("N0") VNĐ</td>
+                    <td>@d.LineTotal.ToString("N0") VNĐ</td>
+                    <td>@(d.Note ?? "-")</td>
+                    @if (isOpenRetail)
+                    {
+                        <td>
+                            <form asp-action="RemoveRetailItem" method="post">
+                                <input type="hidden" name="invoiceId" value="@Model.InvoiceId" />
+                                <input type="hidden" name="invoiceDetailId" value="@d.InvoiceDetailId" />
+                                <button type="submit">Xóa</button>
+                            </form>
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (isOpenRetail && Model.InvoiceDetails.Count > 0)
+{
+    <hr />
+    <form asp-action="PayRetail" method="post">
+        <fieldset>
+            <legend>Thanh toán hóa đơn mua lẻ</legend>
+            <input type="hidden" name="invoiceId" value="@Model.InvoiceId" />
+
+            <p>
+                <label>Khách thành viên (tùy chọn):</label><br />
+                <select name="customerId">
+                    <option value="">-- Khách lẻ --</option>
+                    @foreach (Customer c in customers)
+                    {
+                        <option value="@c.CustomerId">@c.FullName - @c.Phone (Ví: @c.PrepaidBalance.ToString("N0") VNĐ)</option>
+                    }
+                </select>
+            </p>
+
+            @if (canApplyDiscount)
+            {
+                <p>
+                    <label>Giảm giá (VNĐ):</label><br />
+                    <input type="number" name="discountAmount" value="0" min="0" step="1000" />
+                </p>
+                <p>
+                    <label>Lý do giảm giá:</label><br />
+                    <input type="text" name="discountNote" size="40" />
+                </p>
+            }
+            else
+            {
+                <input type="hidden" name="discountAmount" value="0" />
+            }
+
+            <p>
+                <label>Phương thức thanh toán:</label><br />
+                <select name="paymentMethod">
+                    <option value="Cash">Tiền mặt (Cash)</option>
+                    <option value="BankTransfer">Chuyển khoản (BankTransfer)</option>
+                    <option value="EWallet">Ví điện tử (EWallet)</option>
+                    <option value="Card">Thẻ ngân hàng (Card)</option>
+                    <option value="PrepaidBalance">Số dư trả trước (PrepaidBalance)</option>
+                </select>
+            </p>
+
+            <button type="submit" onclick="return confirm('Xác nhận thu tiền hóa đơn mua lẻ này?');">Hoàn tất thanh toán</button>
+        </fieldset>
+    </form>
+}
+
+@if (Model.PaymentStatus == "Debt")
+{
+    <hr />
+    <form asp-action="PayDebt" asp-route-id="@Model.InvoiceId" method="post">
+        <fieldset>
+            <legend>Thu tiền tất toán khoản Ghi nợ (@Model.TotalAmount.ToString("N0") VNĐ)</legend>
+
+            <label>Phương thức thanh toán:</label>
+            <select name="paymentMethod">
+                <option value="Cash">Tiền mặt (Cash)</option>
+                <option value="BankTransfer">Chuyển khoản (BankTransfer)</option>
+                <option value="EWallet">Ví điện tử (EWallet)</option>
+                <option value="Card">Thẻ ngân hàng (Card)</option>
+                <option value="PrepaidBalance">Số dư trả trước (PrepaidBalance)</option>
+            </select>
+
+            <button type="submit" onclick="return confirm('Xác nhận đã thu đủ tiền nợ cho hóa đơn này?');">Xác nhận Thu nợ</button>
+        </fieldset>
+    </form>
+}

@@ -1,0 +1,127 @@
+@model PlaySession
+@{
+    ViewData["Title"] = "Chốt bàn & Thanh toán";
+    var customers = ViewBag.Customers as List<Customer> ?? new List<Customer>();
+    DateTime endTime = ViewBag.EndTime ?? DateTime.Now;
+    int totalMinutes = ViewBag.TotalMinutes ?? 0;
+    decimal tableAmount = ViewBag.CalculatedTableAmount ?? 0m;
+    decimal menuAmount = Model.Invoice?.MenuAmount ?? 0m;
+    decimal existingDiscount = Model.Invoice?.DiscountAmount ?? 0m;
+    bool canApplyDiscount = ViewBag.CanApplyDiscount == true;
+    decimal previewTotal = Math.Max(0, tableAmount + menuAmount - existingDiscount);
+}
+
+<h2>Chốt bàn &amp; Thanh toán: @(Model.BilliardTable?.TableName) (@Model.SessionCode)</h2>
+
+<ul>
+    <li><strong>Số hóa đơn:</strong> @Model.Invoice?.InvoiceCode</li>
+    <li><strong>Bảng giá áp dụng:</strong> @Model.PriceList?.PriceName (@Model.AppliedHourlyRate.ToString("N0") VNĐ/giờ)</li>
+    <li><strong>Giờ bắt đầu:</strong> @Model.StartTime.ToString("dd/MM/yyyy HH:mm")</li>
+    <li><strong>Giờ kết thúc (dự kiến chốt):</strong> @endTime.ToString("dd/MM/yyyy HH:mm")</li>
+    <li><strong>Tổng thời gian chơi:</strong> <strong>@totalMinutes phút</strong></li>
+</ul>
+
+<h3>1. Danh sách món đã gọi thêm</h3>
+@if (Model.Invoice == null || Model.Invoice.InvoiceDetails.Count == 0)
+{
+    <p>Không có món gọi thêm.</p>
+}
+else
+{
+    <table border="1" cellpadding="6" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Tên món</th>
+                <th>Đơn vị</th>
+                <th>Số lượng</th>
+                <th>Đơn giá</th>
+                <th>Thành tiền</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (InvoiceDetail d in Model.Invoice.InvoiceDetails)
+            {
+                <tr>
+                    <td>@(d.MenuItem?.ItemName ?? "-")</td>
+                    <td>@(d.MenuItem?.Unit ?? "-")</td>
+                    <td>@d.Quantity</td>
+                    <td>@d.UnitPrice.ToString("N0") VNĐ</td>
+                    <td>@d.LineTotal.ToString("N0") VNĐ</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<hr />
+<h3>2. Tổng hợp chi phí &amp; Xác nhận thanh toán</h3>
+
+<ul>
+    <li>Tiền giờ chơi: <strong>@tableAmount.ToString("N0") VNĐ</strong></li>
+    <li>Tiền món gọi thêm: <strong>@menuAmount.ToString("N0") VNĐ</strong></li>
+    <li>Tạm tính trước giảm giá: <strong>@((tableAmount + menuAmount).ToString("N0")) VNĐ</strong></li>
+    <li>Tổng thanh toán (tạm tính): <strong>@previewTotal.ToString("N0") VNĐ</strong></li>
+</ul>
+
+<form asp-action="Checkout" asp-route-id="@Model.SessionId" method="post">
+    <p>
+        <label for="customerId">Khách hàng thanh toán (chọn thành viên để tích điểm / dùng ví / ghi nợ):</label><br />
+        <select id="customerId" name="customerId">
+            <option value="">-- Khách lẻ vãng lai --</option>
+            @foreach (Customer c in customers)
+            {
+                <option value="@c.CustomerId" selected="@(Model.CustomerId.HasValue && Model.CustomerId.Value == c.CustomerId)">
+                    @c.FullName - @c.Phone (Hạng @c.MemberTier | Điểm: @c.RewardPoints | Ví: @c.PrepaidBalance.ToString("N0") VNĐ)
+                </option>
+            }
+        </select>
+    </p>
+
+    @if (canApplyDiscount)
+    {
+        <p>
+            <label for="discountAmount">Giảm giá / Khấu trừ cọc (VNĐ):</label><br />
+            <input type="number" id="discountAmount" name="discountAmount" value="@existingDiscount" min="0" step="1000" />
+        </p>
+        <p>
+            <label for="discountNote">Lý do giảm giá:</label><br />
+            <input type="text" id="discountNote" name="discountNote" value="@Model.Invoice?.DiscountNote" size="45" placeholder="VD: Giảm 10% hạng VIP, Khuyến mãi..." />
+        </p>
+    }
+    else
+    {
+        <input type="hidden" name="discountAmount" value="@existingDiscount" />
+        <input type="hidden" name="discountNote" value="@Model.Invoice?.DiscountNote" />
+        @if (existingDiscount > 0)
+        {
+            <p>Khấu trừ tiền cọc có sẵn: <strong>@existingDiscount.ToString("N0") VNĐ</strong> (@Model.Invoice?.DiscountNote)</p>
+        }
+        <p><em>(Tài khoản hiện tại không có quyền nhập thêm giảm giá APPLY_DISCOUNT).</em></p>
+    }
+
+    <fieldset>
+        <legend>Hình thức xử lý hóa đơn</legend>
+
+        <p>
+            <input type="radio" id="payNow" name="paymentAction" value="PayNow" checked />
+            <label for="payNow"><strong>Thu tiền ngay</strong> — Chọn phương thức:</label>
+            <select name="paymentMethod">
+                <option value="Cash">Tiền mặt (Cash)</option>
+                <option value="BankTransfer">Chuyển khoản (BankTransfer)</option>
+                <option value="EWallet">Ví điện tử (EWallet)</option>
+                <option value="Card">Thẻ ngân hàng (Card)</option>
+                <option value="PrepaidBalance">Trừ Số dư trả trước (PrepaidBalance)</option>
+            </select>
+        </p>
+
+        <p>
+            <input type="radio" id="payDebt" name="paymentAction" value="Debt" />
+            <label for="payDebt"><strong>Ghi nợ / Ghi sổ (Debt)</strong> <em>(Bắt buộc chọn Khách thành viên ở trên)</em></label>
+        </p>
+    </fieldset>
+
+    <p>
+        <button type="submit" onclick="return confirm('Xác nhận chốt bàn và lưu hóa đơn thanh toán?');">Hoàn tất Chốt bàn &amp; Lưu Hóa đơn</button> |
+        <a asp-controller="PlaySessions" asp-action="Details" asp-route-id="@Model.SessionId">Quay lại phiên chơi</a>
+    </p>
+</form>

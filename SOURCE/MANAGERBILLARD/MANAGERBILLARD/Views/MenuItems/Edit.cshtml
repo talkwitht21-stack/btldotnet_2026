@@ -1,0 +1,65 @@
+@model MenuItem
+@{
+    ViewData["Title"] = "Sửa thông tin món";
+}
+
+<h2>Sửa thông tin món / phụ kiện</h2>
+
+<div asp-validation-summary="All"></div>
+
+<form asp-action="Edit" asp-route-id="@Model.MenuItemId" method="post">
+    <input type="hidden" asp-for="MenuItemId" />
+
+    <p>
+        <label asp-for="ItemCode"></label>:<br />
+        <input asp-for="ItemCode" />
+        <span asp-validation-for="ItemCode"></span>
+    </p>
+
+    <p>
+        <label asp-for="ItemName"></label>:<br />
+        <input asp-for="ItemName" size="40" />
+        <span asp-validation-for="ItemName"></span>
+    </p>
+
+    <p>
+        <label asp-for="Category"></label>:<br />
+        <select asp-for="Category">
+            <option value="Drink">Đồ uống (Drink)</option>
+            <option value="Food">Đồ ăn (Food)</option>
+            <option value="Accessory">Phụ kiện (Accessory)</option>
+        </select>
+        <span asp-validation-for="Category"></span>
+    </p>
+
+    <p>
+        <label asp-for="Unit"></label>:<br />
+        <input asp-for="Unit" />
+        <span asp-validation-for="Unit"></span>
+    </p>
+
+    <p>
+        <label asp-for="SalePrice"></label>:<br />
+        <input asp-for="SalePrice" type="number" min="0" step="1000" />
+        <span asp-validation-for="SalePrice"></span>
+    </p>
+
+    <p>
+        <input asp-for="IsAvailable" />
+        <label asp-for="IsAvailable"></label>
+    </p>
+
+    <p>
+        <input asp-for="IsActive" />
+        <label asp-for="IsActive"></label>
+    </p>
+
+    <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-primary btn-sm">Cập nhật</button>
+        <a asp-action="Index" class="btn btn-outline-light btn-sm">Quay lại</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

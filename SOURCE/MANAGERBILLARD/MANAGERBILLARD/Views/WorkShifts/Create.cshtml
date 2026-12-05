@@ -1,0 +1,53 @@
+@model WorkShift
+@{
+    ViewData["Title"] = "Phân ca trực mới";
+    var employees = ViewBag.Employees as List<Employee> ?? new List<Employee>();
+}
+
+<h2>Phân ca trực mới</h2>
+
+<div asp-validation-summary="All"></div>
+
+<form asp-action="Create" method="post">
+    <p>
+        <label asp-for="EmployeeId"></label><br />
+        <select asp-for="EmployeeId">
+            @foreach (Employee emp in employees)
+            {
+                <option value="@emp.EmployeeId">@emp.EmployeeCode - @emp.FullName (@emp.Role)</option>
+            }
+        </select>
+        <span asp-validation-for="EmployeeId"></span>
+    </p>
+
+    <p>
+        <label asp-for="ShiftDate"></label><br />
+        <input asp-for="ShiftDate" type="date" />
+        <span asp-validation-for="ShiftDate"></span>
+    </p>
+
+    <p>
+        <label asp-for="ShiftName"></label><br />
+        <select asp-for="ShiftName">
+            <option value="Morning">Ca sáng (Morning)</option>
+            <option value="Afternoon">Ca chiều (Afternoon)</option>
+            <option value="Evening">Ca tối (Evening)</option>
+        </select>
+        <span asp-validation-for="ShiftName"></span>
+    </p>
+
+    <p>
+        <label asp-for="OpeningCash"></label><br />
+        <input asp-for="OpeningCash" type="number" step="1000" min="0" />
+        <span asp-validation-for="OpeningCash"></span>
+    </p>
+
+    <p>
+        <button type="submit">Lưu lịch phân ca</button> |
+        <a asp-action="Index">Hủy</a>
+    </p>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,82 @@
+@model Booking
+@{
+    ViewData["Title"] = "Tạo phiếu đặt bàn";
+    var tables = ViewBag.Tables as List<BilliardTable> ?? new List<BilliardTable>();
+    var customers = ViewBag.Customers as List<Customer> ?? new List<Customer>();
+}
+
+<h2>Tạo phiếu đặt bàn mới</h2>
+
+<div asp-validation-summary="All"></div>
+
+<form asp-action="Create" method="post">
+    <p>
+        <label asp-for="BookingCode"></label>:<br />
+        <input asp-for="BookingCode" readonly />
+    </p>
+
+    <p>
+        <label asp-for="TableId"></label>:<br />
+        <select asp-for="TableId">
+            @foreach (BilliardTable t in tables)
+            {
+                <option value="@t.TableId">@t.TableCode - @t.TableName (@t.Area / @t.TableType - Hiện tại: @t.Status)</option>
+            }
+        </select>
+        <span asp-validation-for="TableId"></span>
+    </p>
+
+    <fieldset>
+        <legend>Thông tin khách đặt (Chọn khách thành viên HOẶC nhập khách vãng lai)</legend>
+
+        <p>
+            <label asp-for="CustomerId">1. Chọn Khách thành viên (nếu có):</label><br />
+            <select asp-for="CustomerId">
+                <option value="">-- Khách vãng lai (nhập bên dưới) --</option>
+                @foreach (Customer c in customers)
+                {
+                    <option value="@c.CustomerId">@c.FullName - @c.Phone (@c.MemberTier)</option>
+                }
+            </select>
+        </p>
+
+        <p>
+            <label asp-for="GuestName">2. Họ tên khách vãng lai (khi không chọn thành viên):</label><br />
+            <input asp-for="GuestName" size="35" />
+        </p>
+
+        <p>
+            <label asp-for="GuestPhone">Số điện thoại khách vãng lai:</label><br />
+            <input asp-for="GuestPhone" />
+        </p>
+    </fieldset>
+
+    <p>
+        <label for="BookingTime">Thời gian hẹn đến chơi:</label><br />
+        <input type="datetime-local"
+               id="BookingTime"
+               name="BookingTime"
+               value="@Model.BookingTime.ToString("yyyy-MM-ddTHH:mm")"
+               required />
+    </p>
+
+    <p>
+        <label asp-for="DepositAmount"></label>:<br />
+        <input asp-for="DepositAmount" type="number" min="0" step="10000" />
+        <span asp-validation-for="DepositAmount"></span>
+    </p>
+
+    <p>
+        <label asp-for="Note"></label>:<br />
+        <textarea asp-for="Note" rows="3" cols="45"></textarea>
+    </p>
+
+    <p>
+        <button type="submit">Lưu phiếu đặt bàn</button> |
+        <a asp-action="Index">Hủy</a>
+    </p>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

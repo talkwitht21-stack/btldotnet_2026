@@ -1,0 +1,90 @@
+@model BilliardTable
+@{
+    ViewData["Title"] = "Chi tiết Bàn chơi";
+}
+
+<h2>Chi tiết Bàn chơi: @Model.TableName (@Model.TableCode)</h2>
+
+<ul>
+    <li><strong>Mã bàn:</strong> @Model.TableCode</li>
+    <li><strong>Tên bàn:</strong> @Model.TableName</li>
+    <li><strong>Khu vực:</strong> @Model.Area</li>
+    <li><strong>Loại bàn:</strong> @Model.TableType</li>
+    <li><strong>Trạng thái hiện tại:</strong> @Model.Status</li>
+    <li><strong>Tình trạng sử dụng:</strong> @(Model.IsActive ? "Đang sử dụng" : "Ngừng sử dụng")</li>
+</ul>
+
+<div class="d-flex gap-2 mb-3">
+    <a asp-action="Edit" asp-route-id="@Model.TableId" class="btn btn-light text-dark btn-sm fw-semibold">Sửa thông tin bàn</a>
+    <a asp-action="Index" class="btn btn-outline-light btn-sm">Quay lại danh sách</a>
+</div>
+
+<hr />
+<h3>Lịch sử phiên chơi trên bàn (@Model.PlaySessions.Count phiên)</h3>
+
+@if (Model.PlaySessions.Count == 0)
+{
+    <p>Bàn này chưa có phiên chơi nào.</p>
+}
+else
+{
+    <table border="1" cellpadding="6" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Mã phiên</th>
+                <th>Giờ bắt đầu</th>
+                <th>Giờ kết thúc</th>
+                <th>Tổng phút</th>
+                <th>Đơn giá áp dụng</th>
+                <th>Trạng thái</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (PlaySession s in Model.PlaySessions.OrderByDescending(x => x.StartTime))
+            {
+                <tr>
+                    <td>@s.SessionCode</td>
+                    <td>@s.StartTime.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@(s.EndTime?.ToString("dd/MM/yyyy HH:mm") ?? "Đang chơi")</td>
+                    <td>@s.TotalMinutes phút</td>
+                    <td>@s.AppliedHourlyRate.ToString("N0") VNĐ/giờ</td>
+                    <td>@s.Status</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<hr />
+<h3>Lịch sử bảo trì / sự cố của bàn (@Model.MaintenanceLogs.Count phiếu)</h3>
+
+@if (Model.MaintenanceLogs.Count == 0)
+{
+    <p>Bàn này chưa có phiếu bảo trì nào.</p>
+}
+else
+{
+    <table border="1" cellpadding="6" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Ngày ghi nhận</th>
+                <th>Mô tả sự cố</th>
+                <th>Cách xử lý</th>
+                <th>Chi phí</th>
+                <th>Trạng thái</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (MaintenanceLog m in Model.MaintenanceLogs.OrderByDescending(x => x.MaintenanceDate))
+            {
+                <tr>
+                    <td>@m.MaintenanceDate.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@m.IssueDescription</td>
+                    <td>@(m.ActionTaken ?? "-")</td>
+                    <td>@m.Cost.ToString("N0") VNĐ</td>
+                    <td>@m.Status</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

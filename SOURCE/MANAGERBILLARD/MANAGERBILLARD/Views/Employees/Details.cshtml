@@ -1,0 +1,59 @@
+@model Employee
+@{
+    ViewData["Title"] = "Chi tiết Nhân viên";
+}
+
+<h2>Chi tiết Nhân viên: @Model.FullName</h2>
+
+<ul>
+    <li><strong>Mã nhân viên:</strong> @Model.EmployeeCode</li>
+    <li><strong>Họ và tên:</strong> @Model.FullName</li>
+    <li><strong>Số điện thoại:</strong> @Model.Phone</li>
+    <li><strong>Tên đăng nhập:</strong> @Model.Username</li>
+    <li><strong>Vai trò:</strong> @Model.Role</li>
+    <li><strong>Trạng thái làm việc:</strong> @Model.EmploymentStatus</li>
+    <li><strong>Ngày vào làm:</strong> @Model.HireDate.ToString("dd/MM/yyyy")</li>
+</ul>
+
+<p>
+    <a asp-action="Edit" asp-route-id="@Model.EmployeeId">Sửa thông tin</a> |
+    <a asp-action="Index">Quay lại danh sách</a>
+</p>
+
+<hr />
+<h3>Danh sách ca trực của nhân viên (@Model.WorkShifts.Count ca)</h3>
+
+@if (Model.WorkShifts.Count == 0)
+{
+    <p>Nhân viên này chưa có lịch sử ca trực.</p>
+}
+else
+{
+    <table border="1" cellpadding="6" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Ngày trực</th>
+                <th>Ca</th>
+                <th>Giờ nhận ca</th>
+                <th>Giờ kết thúc</th>
+                <th>Tiền đầu ca</th>
+                <th>Tiền cuối ca</th>
+                <th>Ghi chú bàn giao</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (WorkShift shift in Model.WorkShifts.OrderByDescending(w => w.ShiftDate))
+            {
+                <tr>
+                    <td>@shift.ShiftDate.ToString("dd/MM/yyyy")</td>
+                    <td>@shift.ShiftName</td>
+                    <td>@(shift.CheckInTime?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa nhận")</td>
+                    <td>@(shift.CheckOutTime?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa chốt")</td>
+                    <td>@shift.OpeningCash.ToString("N0") VNĐ</td>
+                    <td>@(shift.ClosingCash.HasValue ? shift.ClosingCash.Value.ToString("N0") + " VNĐ" : "-")</td>
+                    <td>@(shift.HandoverNote ?? "-")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

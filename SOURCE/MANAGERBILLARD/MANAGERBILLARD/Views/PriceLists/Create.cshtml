@@ -1,0 +1,94 @@
+@model PriceList
+@{
+    ViewData["Title"] = "Thêm bảng giá mới";
+}
+
+<h2>Thêm bảng giá mới</h2>
+
+<div asp-validation-summary="All"></div>
+
+<form asp-action="Create" method="post">
+    <p>
+        <label asp-for="PriceName"></label>:<br />
+        <input asp-for="PriceName" size="45" />
+        <span asp-validation-for="PriceName"></span>
+    </p>
+
+    <p>
+        <label asp-for="Area"></label>:<br />
+        <select asp-for="Area">
+            <option value="Standard">Khu thường (Standard)</option>
+            <option value="VIP">Khu VIP</option>
+            <option value="PrivateRoom">Phòng riêng (PrivateRoom)</option>
+        </select>
+    </p>
+
+    <p>
+        <label asp-for="TableType"></label>:<br />
+        <select asp-for="TableType">
+            <option value="Pool">Pool</option>
+            <option value="Carom">Carom / 3 băng</option>
+            <option value="Snooker">Snooker</option>
+        </select>
+    </p>
+
+    <p>
+        <label asp-for="DayType"></label>:<br />
+        <select asp-for="DayType">
+            <option value="All">Mọi ngày (All)</option>
+            <option value="Weekday">Ngày thường (Weekday)</option>
+            <option value="Weekend">Cuối tuần (Weekend)</option>
+        </select>
+    </p>
+
+    <p>
+        <label for="StartTime">Giờ bắt đầu:</label><br />
+        <input type="time" id="StartTime" name="StartTime" value="@Model.StartTime.ToString(@"hh\:mm")" required />
+    </p>
+
+    <p>
+        <label for="EndTime">Giờ kết thúc (phải lớn hơn giờ bắt đầu):</label><br />
+        <input type="time" id="EndTime" name="EndTime" value="@Model.EndTime.ToString(@"hh\:mm")" required />
+        <span asp-validation-for="EndTime"></span>
+    </p>
+
+    <p>
+        <label asp-for="HourlyRate"></label>:<br />
+        <input asp-for="HourlyRate" type="number" min="0" step="1000" />
+        <span asp-validation-for="HourlyRate"></span>
+    </p>
+
+    <fieldset>
+        <legend>Cấu hình Gói Combo (Tùy chọn)</legend>
+        <p>
+            <input asp-for="IsCombo" />
+            <label asp-for="IsCombo"></label>
+        </p>
+
+        <p>
+            <label asp-for="ComboHours"></label>:<br />
+            <input asp-for="ComboHours" type="number" min="0.5" max="24" step="0.5" />
+            <span asp-validation-for="ComboHours"></span>
+        </p>
+
+        <p>
+            <label asp-for="ComboPrice"></label>:<br />
+            <input asp-for="ComboPrice" type="number" min="0" step="1000" />
+            <span asp-validation-for="ComboPrice"></span>
+        </p>
+    </fieldset>
+
+    <p>
+        <input asp-for="IsActive" />
+        <label asp-for="IsActive"></label>
+    </p>
+
+    <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-primary btn-sm">Lưu bảng giá</button>
+        <a asp-action="Index" class="btn btn-outline-light btn-sm">Hủy</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,86 @@
+@model Employee
+@{
+    ViewData["Title"] = "Sửa thông tin nhân viên";
+    bool isMainAdmin = Model.Username == "admin" || Model.Role == "Manager";
+}
+
+<h2>Sửa thông tin nhân viên</h2>
+
+<div asp-validation-summary="All"></div>
+
+<form asp-action="Edit" asp-route-id="@Model.EmployeeId" method="post">
+    <input type="hidden" asp-for="EmployeeId" />
+
+    <p>
+        <label asp-for="EmployeeCode"></label><br />
+        <input asp-for="EmployeeCode" />
+        <span asp-validation-for="EmployeeCode"></span>
+    </p>
+
+    <p>
+        <label asp-for="FullName"></label><br />
+        <input asp-for="FullName" />
+        <span asp-validation-for="FullName"></span>
+    </p>
+
+    <p>
+        <label asp-for="Phone"></label><br />
+        <input asp-for="Phone" />
+        <span asp-validation-for="Phone"></span>
+    </p>
+
+    @if (isMainAdmin)
+    {
+        <input type="hidden" asp-for="Username" />
+        <input type="hidden" asp-for="Role" />
+        <input type="hidden" asp-for="EmploymentStatus" />
+        <p><strong>Tài khoản Admin cố định:</strong> @Model.Username (Vai trò: Manager - Đang làm việc)</p>
+    }
+    else
+    {
+        <p>
+            <label asp-for="Username"></label><br />
+            <input asp-for="Username" />
+            <span asp-validation-for="Username"></span>
+        </p>
+
+        <p>
+            <label asp-for="Role"></label><br />
+            <select asp-for="Role">
+                <option value="Cashier">Thu ngân (Cashier)</option>
+                <option value="Staff">Phục vụ (Staff)</option>
+                <option value="Technician">Sửa chữa (Technician)</option>
+            </select>
+            <span asp-validation-for="Role"></span>
+        </p>
+
+        <p>
+            <label asp-for="EmploymentStatus"></label><br />
+            <select asp-for="EmploymentStatus">
+                <option value="Active">Đang làm việc</option>
+                <option value="OnLeave">Tạm nghỉ</option>
+                <option value="Resigned">Đã nghỉ việc</option>
+            </select>
+        </p>
+    }
+
+    <p>
+        <label for="newPassword">Mật khẩu mới (để trống nếu giữ nguyên mật khẩu cũ):</label><br />
+        <input type="password" id="newPassword" name="newPassword" />
+    </p>
+
+    <p>
+        <label asp-for="HireDate"></label><br />
+        <input asp-for="HireDate" type="date" />
+        <span asp-validation-for="HireDate"></span>
+    </p>
+
+    <p>
+        <button type="submit">Cập nhật</button> |
+        <a asp-action="Index">Quay lại</a>
+    </p>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

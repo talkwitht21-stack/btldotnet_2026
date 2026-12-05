@@ -1,0 +1,13 @@
+wwwroot\css\site.css
+wwwroot\images\bg-account.jpg
+wwwroot\images\bg-billiard.jpg
+wwwroot\images\bg-bookings.jpg
+wwwroot\images\bg-customers.jpg
+wwwroot\images\bg-invoices.jpg
+wwwroot\images\bg-menuitems.jpg
+wwwroot\images\bg-playsessions.jpg
+wwwroot\images\bg-pricelists.jpg
+wwwroot\images\bg-reports.jpg
+wwwroot\images\bg-staff.jpg
+wwwroot\images\bg-tables.jpg
+E:\Project\test\BTLNET\SOURCE\MANAGERBILLARD\MANAGERBILLARD\wwwroot\css\site.css

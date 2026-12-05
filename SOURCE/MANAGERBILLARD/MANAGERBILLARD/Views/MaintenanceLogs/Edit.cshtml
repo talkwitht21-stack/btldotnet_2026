@@ -1,0 +1,105 @@
+@model MaintenanceLog
+@{
+    ViewData["Title"] = "Cập nhật phiếu bảo trì";
+    var tables = ViewBag.Tables as List<BilliardTable> ?? new List<BilliardTable>();
+    var employees = ViewBag.Employees as List<Employee> ?? new List<Employee>();
+}
+
+<h2>Cập nhật phiếu bảo trì #@Model.MaintenanceId</h2>
+
+<div asp-validation-summary="All"></div>
+
+<form asp-action="Edit" asp-route-id="@Model.MaintenanceId" method="post">
+    <input type="hidden" asp-for="MaintenanceId" />
+
+    <p>
+        <label asp-for="AssetType"></label>:<br />
+        <select asp-for="AssetType">
+            <option value="Table">Bàn Bi-A (bắt buộc chọn bàn bên dưới)</option>
+            <option value="Cue">Cơ Bi-A</option>
+            <option value="Ball">Bộ bi</option>
+            <option value="Light">Đèn</option>
+            <option value="AirConditioner">Điều hòa</option>
+            <option value="Other">Khác</option>
+        </select>
+        <span asp-validation-for="AssetType"></span>
+    </p>
+
+    <p>
+        <label asp-for="TableId">Bàn bị sự cố (chỉ dùng khi loại thiết bị là Bàn Bi-A):</label><br />
+        <select asp-for="TableId">
+            <option value="">-- Không chọn bàn --</option>
+            @foreach (BilliardTable t in tables)
+            {
+                <option value="@t.TableId">@t.TableCode - @t.TableName (Hiện tại: @t.Status)</option>
+            }
+        </select>
+        <span asp-validation-for="TableId"></span>
+    </p>
+
+    <p>
+        <label asp-for="AssetName"></label>:<br />
+        <input asp-for="AssetName" size="40" />
+        <span asp-validation-for="AssetName"></span>
+    </p>
+
+    <p>
+        <label for="MaintenanceDate">Ngày thực hiện / ghi nhận:</label><br />
+        <input type="datetime-local"
+               id="MaintenanceDate"
+               name="MaintenanceDate"
+               value="@Model.MaintenanceDate.ToString("yyyy-MM-ddTHH:mm")"
+               required />
+    </p>
+
+    <p>
+        <label asp-for="IssueDescription"></label>:<br />
+        <textarea asp-for="IssueDescription" rows="3" cols="50"></textarea>
+        <span asp-validation-for="IssueDescription"></span>
+    </p>
+
+    <p>
+        <label asp-for="ActionTaken"></label> (bắt buộc nhập khi chuyển sang "Đã hoàn tất"):<br />
+        <textarea asp-for="ActionTaken" rows="3" cols="50"></textarea>
+        <span asp-validation-for="ActionTaken"></span>
+    </p>
+
+    <p>
+        <label asp-for="Cost"></label>:<br />
+        <input asp-for="Cost" type="number" min="0" step="1000" />
+        <span asp-validation-for="Cost"></span>
+    </p>
+
+    <p>
+        <label asp-for="HandledByEmployeeId"></label>:<br />
+        <select asp-for="HandledByEmployeeId">
+            @foreach (Employee e in employees)
+            {
+                <option value="@e.EmployeeId">@e.EmployeeCode - @e.FullName (@e.Role)</option>
+            }
+        </select>
+        <span asp-validation-for="HandledByEmployeeId"></span>
+    </p>
+
+    <p>
+        <label asp-for="Status"></label>:<br />
+        <select asp-for="Status">
+            <option value="Reported">Đã báo sự cố (Reported)</option>
+            <option value="InProgress">Đang xử lý (InProgress)</option>
+            <option value="Resolved">Đã hoàn tất (Resolved)</option>
+        </select>
+    </p>
+
+    <p>
+        <em>Lưu ý: Khi phiếu cuối cùng của bàn chuyển sang "Đã hoàn tất", bàn tự động trở về trạng thái "Trống".</em>
+    </p>
+
+    <p>
+        <button type="submit">Cập nhật</button> |
+        <a asp-action="Index">Quay lại</a>
+    </p>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

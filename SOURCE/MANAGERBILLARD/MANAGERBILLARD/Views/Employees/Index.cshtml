@@ -1,0 +1,133 @@
+@model List<Employee>
+@{
+    ViewData["Title"] = "Quản lý Nhân viên";
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+}
+
+<h2>Quản lý Nhân viên</h2>
+
+<p>
+    <a asp-action="Create">+ Thêm nhân viên mới</a>
+</p>
+
+<form asp-action="Index" method="get">
+    <fieldset>
+        <legend>Tìm kiếm, Lọc và Sắp xếp</legend>
+
+        <label>Từ khóa (Mã nhân viên / Họ tên / Số điện thoại):</label>
+        <input type="text" name="search" value="@ViewBag.Search" />
+
+        <label> | Vai trò:</label>
+        <select name="role">
+            <option value="">-- Tất cả --</option>
+            <option value="Manager" selected="@(ViewBag.Role == "Manager")">Admin (Manager)</option>
+            <option value="Cashier" selected="@(ViewBag.Role == "Cashier")">Thu ngân (Cashier)</option>
+            <option value="Staff" selected="@(ViewBag.Role == "Staff")">Phục vụ (Staff)</option>
+            <option value="Technician" selected="@(ViewBag.Role == "Technician")">Sửa chữa (Technician)</option>
+        </select>
+
+        <label> | Trạng thái:</label>
+        <select name="status">
+            <option value="">-- Tất cả --</option>
+            <option value="Active" selected="@(ViewBag.Status == "Active")">Đang làm việc</option>
+            <option value="OnLeave" selected="@(ViewBag.Status == "OnLeave")">Tạm nghỉ</option>
+            <option value="Resigned" selected="@(ViewBag.Status == "Resigned")">Đã nghỉ việc</option>
+        </select>
+
+        <label> | Sắp xếp:</label>
+        <select name="sort">
+            <option value="code" selected="@(ViewBag.Sort == "code")">Mã nhân viên (A-Z)</option>
+            <option value="name" selected="@(ViewBag.Sort == "name")">Họ tên (A-Z)</option>
+            <option value="name_desc" selected="@(ViewBag.Sort == "name_desc")">Họ tên (Z-A)</option>
+            <option value="date_desc" selected="@(ViewBag.Sort == "date_desc")">Ngày vào làm mới nhất</option>
+        </select>
+
+        <button type="submit">Lọc dữ liệu</button>
+        <a asp-action="Index">Đặt lại</a>
+    </fieldset>
+</form>
+
+<p>Tổng số bản ghi: <strong>@ViewBag.TotalItems</strong></p>
+
+<table border="1" cellpadding="6" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Mã nhân viên</th>
+            <th>Họ và tên</th>
+            <th>Số điện thoại</th>
+            <th>Tên đăng nhập</th>
+            <th>Vai trò</th>
+            <th>Trạng thái</th>
+            <th>Ngày vào làm</th>
+            <th>Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Count == 0)
+        {
+            <tr>
+                <td colspan="8">Không có nhân viên nào phù hợp điều kiện lọc.</td>
+            </tr>
+        }
+        else
+        {
+            foreach (Employee item in Model)
+            {
+                <tr>
+                    <td>@item.EmployeeCode</td>
+                    <td>@item.FullName</td>
+                    <td>@item.Phone</td>
+                    <td>@item.Username</td>
+                    <td>
+                        @(item.Role == "Manager" ? "Admin (Manager)"
+                        : item.Role == "Cashier" ? "Thu ngân"
+                        : item.Role == "Staff" ? "Phục vụ"
+                        : "Sửa chữa")
+                    </td>
+                    <td>
+                        @(item.EmploymentStatus == "Active" ? "Đang làm việc"
+                        : item.EmploymentStatus == "OnLeave" ? "Tạm nghỉ"
+                        : "Đã nghỉ việc")
+                    </td>
+                    <td>@item.HireDate.ToString("dd/MM/yyyy")</td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@item.EmployeeId">Chi tiết</a> |
+                        <a asp-action="Edit" asp-route-id="@item.EmployeeId">Sửa</a>
+                        @if (item.Username != "admin" && item.Role != "Manager")
+                        {
+                            <span> | </span>
+                            <form asp-action="Delete" asp-route-id="@item.EmployeeId" method="post">
+                                <button type="submit" onclick="return confirm('Bạn có chắc chắn muốn xóa / cho nghỉ việc nhân viên này?');">Xóa</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+@if (totalPages > 1)
+{
+    <p>
+        Trang @currentPage / @totalPages :
+        @for (int i = 1; i <= totalPages; i++)
+        {
+            if (i == currentPage)
+            {
+                <strong>[@i]</strong>
+            }
+            else
+            {
+                <a asp-action="Index"
+                   asp-route-page="@i"
+                   asp-route-search="@ViewBag.Search"
+                   asp-route-role="@ViewBag.Role"
+                   asp-route-status="@ViewBag.Status"
+                   asp-route-sort="@ViewBag.Sort">@i</a>
+            }
+            <span> </span>
+        }
+    </p>
+}

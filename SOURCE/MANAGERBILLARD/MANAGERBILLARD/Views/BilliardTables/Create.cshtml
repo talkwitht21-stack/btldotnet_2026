@@ -1,0 +1,65 @@
+@model BilliardTable
+@{
+    ViewData["Title"] = "Thêm bàn chơi mới";
+}
+
+<h2>Thêm bàn chơi mới</h2>
+
+<div asp-validation-summary="All"></div>
+
+<form asp-action="Create" method="post">
+    <p>
+        <label asp-for="TableCode"></label> (VD: POOL-03, VIP-02):<br />
+        <input asp-for="TableCode" />
+        <span asp-validation-for="TableCode"></span>
+    </p>
+
+    <p>
+        <label asp-for="TableName"></label>:<br />
+        <input asp-for="TableName" />
+        <span asp-validation-for="TableName"></span>
+    </p>
+
+    <p>
+        <label asp-for="Area"></label>:<br />
+        <select asp-for="Area">
+            <option value="Standard">Khu thường (Standard)</option>
+            <option value="VIP">Khu VIP</option>
+            <option value="PrivateRoom">Phòng riêng (PrivateRoom)</option>
+        </select>
+        <span asp-validation-for="Area"></span>
+    </p>
+
+    <p>
+        <label asp-for="TableType"></label>:<br />
+        <select asp-for="TableType">
+            <option value="Pool">Pool</option>
+            <option value="Carom">Carom / 3 băng</option>
+            <option value="Snooker">Snooker</option>
+        </select>
+        <span asp-validation-for="TableType"></span>
+    </p>
+
+    <p>
+        <label asp-for="Status"></label>:<br />
+        <select asp-for="Status">
+            <option value="Available">Trống (Available)</option>
+            <option value="Reserved">Đặt trước (Reserved)</option>
+            <option value="Maintenance">Đang bảo trì (Maintenance)</option>
+        </select>
+    </p>
+
+    <p>
+        <input asp-for="IsActive" />
+        <label asp-for="IsActive"></label>
+    </p>
+
+    <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-primary btn-sm">Lưu bàn mới</button>
+        <a asp-action="Index" class="btn btn-outline-light btn-sm">Hủy</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

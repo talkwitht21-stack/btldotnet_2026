@@ -1,0 +1,151 @@
+@model List<WorkShift>
+@{
+    ViewData["Title"] = "Quản lý Ca trực & Bàn giao";
+    bool isAdmin = User.IsInRole("Manager");
+    int currentEmpId = ViewBag.CurrentEmpId ?? 0;
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+    var employees = ViewBag.Employees as List<Employee> ?? new List<Employee>();
+}
+
+<h2>Quản lý Ca trực &amp; Bàn giao ca</h2>
+
+@if (isAdmin)
+{
+    <p>
+        <a asp-action="Create">+ Phân ca trực mới</a>
+    </p>
+}
+
+<form asp-action="Index" method="get">
+    <fieldset>
+        <legend>Bộ lọc lịch trực</legend>
+
+        <label>Từ ngày:</label>
+        <input type="date" name="fromDate" value="@ViewBag.FromDate" />
+
+        <label> | Đến ngày:</label>
+        <input type="date" name="toDate" value="@ViewBag.ToDate" />
+
+        <label> | Nhân viên:</label>
+        <select name="employeeId">
+            <option value="">-- Tất cả --</option>
+            @foreach (Employee emp in employees)
+            {
+                <option value="@emp.EmployeeId" selected="@(ViewBag.EmployeeId != null && (int)ViewBag.EmployeeId == emp.EmployeeId)">
+                    @emp.EmployeeCode - @emp.FullName
+                </option>
+            }
+        </select>
+
+        <label> | Ca:</label>
+        <select name="shiftName">
+            <option value="">-- Tất cả --</option>
+            <option value="Morning" selected="@(ViewBag.ShiftName == "Morning")">Ca sáng (Morning)</option>
+            <option value="Afternoon" selected="@(ViewBag.ShiftName == "Afternoon")">Ca chiều (Afternoon)</option>
+            <option value="Evening" selected="@(ViewBag.ShiftName == "Evening")">Ca tối (Evening)</option>
+        </select>
+
+        <button type="submit">Lọc ca trực</button>
+        <a asp-action="Index">Đặt lại</a>
+    </fieldset>
+</form>
+
+<p>Tổng số ca trực: <strong>@ViewBag.TotalItems</strong></p>
+
+<table border="1" cellpadding="6" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Ngày trực</th>
+            <th>Ca</th>
+            <th>Nhân viên trực</th>
+            <th>Giờ nhận ca</th>
+            <th>Giờ kết thúc</th>
+            <th>Tiền đầu ca</th>
+            <th>Tiền cuối ca</th>
+            <th>Người nhận bàn giao</th>
+            <th>Ghi chú bàn giao</th>
+            <th>Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Count == 0)
+        {
+            <tr>
+                <td colspan="10">Không có ca trực nào phù hợp điều kiện lọc.</td>
+            </tr>
+        }
+        else
+        {
+            foreach (WorkShift item in Model)
+            {
+                bool canOperate = isAdmin || item.EmployeeId == currentEmpId;
+                <tr>
+                    <td>@item.ShiftDate.ToString("dd/MM/yyyy")</td>
+                    <td>
+                        @(item.ShiftName == "Morning" ? "Ca sáng"
+                        : item.ShiftName == "Afternoon" ? "Ca chiều"
+                        : "Ca tối")
+                    </td>
+                    <td>@(item.Employee?.FullName ?? "-")</td>
+                    <td>@(item.CheckInTime?.ToString("HH:mm dd/MM") ?? "Chưa nhận")</td>
+                    <td>@(item.CheckOutTime?.ToString("HH:mm dd/MM") ?? "Chưa chốt")</td>
+                    <td>@item.OpeningCash.ToString("N0")</td>
+                    <td>@(item.ClosingCash.HasValue ? item.ClosingCash.Value.ToString("N0") : "-")</td>
+                    <td>@(item.HandoverToEmployee?.FullName ?? "-")</td>
+                    <td>@(item.HandoverNote ?? "-")</td>
+                    <td>
+                        @if (item.CheckInTime == null && canOperate)
+                        {
+                            <a asp-action="CheckIn" asp-route-id="@item.ShiftId">Nhận ca</a>
+                        }
+                        else if (item.CheckInTime != null && item.CheckOutTime == null && canOperate)
+                        {
+                            <a asp-action="Handover" asp-route-id="@item.ShiftId">Chốt &amp; Bàn giao</a>
+                        }
+                        else if (item.CheckOutTime != null)
+                        {
+                            <span>Đã hoàn tất</span>
+                        }
+                        else
+                        {
+                            <span>-</span>
+                        }
+
+                        @if (isAdmin && item.CheckInTime == null)
+                        {
+                            <span> | </span>
+                            <form asp-action="Delete" asp-route-id="@item.ShiftId" method="post">
+                                <button type="submit" onclick="return confirm('Xác nhận xóa lịch phân ca này?');">Xóa</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+@if (totalPages > 1)
+{
+    <p>
+        Trang @currentPage / @totalPages :
+        @for (int i = 1; i <= totalPages; i++)
+        {
+            if (i == currentPage)
+            {
+                <strong>[@i]</strong>
+            }
+            else
+            {
+                <a asp-action="Index"
+                   asp-route-page="@i"
+                   asp-route-fromDate="@ViewBag.FromDate"
+                   asp-route-toDate="@ViewBag.ToDate"
+                   asp-route-employeeId="@ViewBag.EmployeeId"
+                   asp-route-shiftName="@ViewBag.ShiftName">@i</a>
+            }
+            <span> </span>
+        }
+    </p>
+}

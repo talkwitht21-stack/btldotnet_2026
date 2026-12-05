@@ -1,0 +1,158 @@
+@model List<MaintenanceLog>
+@{
+    ViewData["Title"] = "Quản lý Bảo trì & Sự cố";
+    bool isAdmin = User.IsInRole("Manager");
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+    decimal totalCost = ViewBag.TotalCost ?? 0m;
+}
+
+<h2>Quản lý Bảo trì &amp; Sự cố</h2>
+
+<p>
+    <a asp-action="Create">+ Báo sự cố / Thêm phiếu bảo trì</a>
+</p>
+
+<form asp-action="Index" method="get">
+    <fieldset>
+        <legend>Tìm kiếm, Lọc &amp; Sắp xếp</legend>
+
+        <label>Từ khóa (Tên thiết bị / Mô tả sự cố):</label>
+        <input type="text" name="search" value="@ViewBag.Search" />
+
+        <label> | Loại thiết bị:</label>
+        <select name="assetType">
+            <option value="">-- Tất cả --</option>
+            <option value="Table" selected="@(ViewBag.AssetType == "Table")">Bàn Bi-A</option>
+            <option value="Cue" selected="@(ViewBag.AssetType == "Cue")">Cơ Bi-A</option>
+            <option value="Ball" selected="@(ViewBag.AssetType == "Ball")">Bộ bi</option>
+            <option value="Light" selected="@(ViewBag.AssetType == "Light")">Đèn</option>
+            <option value="AirConditioner" selected="@(ViewBag.AssetType == "AirConditioner")">Điều hòa</option>
+            <option value="Other" selected="@(ViewBag.AssetType == "Other")">Khác</option>
+        </select>
+
+        <label> | Tiến độ:</label>
+        <select name="status">
+            <option value="">-- Tất cả --</option>
+            <option value="Reported" selected="@(ViewBag.Status == "Reported")">Đã báo sự cố (Reported)</option>
+            <option value="InProgress" selected="@(ViewBag.Status == "InProgress")">Đang xử lý (InProgress)</option>
+            <option value="Resolved" selected="@(ViewBag.Status == "Resolved")">Đã hoàn tất (Resolved)</option>
+        </select>
+
+        <br /><br />
+        <label>Từ ngày:</label>
+        <input type="date" name="fromDate" value="@ViewBag.FromDate" />
+
+        <label> | Đến ngày:</label>
+        <input type="date" name="toDate" value="@ViewBag.ToDate" />
+
+        <label> | Sắp xếp:</label>
+        <select name="sort">
+            <option value="date_desc" selected="@(ViewBag.Sort == "date_desc")">Ngày mới nhất</option>
+            <option value="date_asc" selected="@(ViewBag.Sort == "date_asc")">Ngày cũ nhất</option>
+            <option value="cost_desc" selected="@(ViewBag.Sort == "cost_desc")">Chi phí cao nhất</option>
+        </select>
+
+        <button type="submit">Lọc dữ liệu</button>
+        <a asp-action="Index">Đặt lại</a>
+    </fieldset>
+</form>
+
+<p>
+    Tổng số phiếu: <strong>@ViewBag.TotalItems</strong> |
+    Tổng chi phí các phiếu đang lọc: <strong>@totalCost.ToString("N0") VNĐ</strong>
+</p>
+
+<table border="1" cellpadding="6" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Ngày thực hiện</th>
+            <th>Loại thiết bị</th>
+            <th>Tên thiết bị / Bàn</th>
+            <th>Mô tả sự cố</th>
+            <th>Cách xử lý</th>
+            <th>Chi phí</th>
+            <th>Người xử lý</th>
+            <th>Tiến độ</th>
+            <th>Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Count == 0)
+        {
+            <tr>
+                <td colspan="9">Không có phiếu bảo trì nào phù hợp điều kiện lọc.</td>
+            </tr>
+        }
+        else
+        {
+            foreach (MaintenanceLog item in Model)
+            {
+                <tr>
+                    <td>@item.MaintenanceDate.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>
+                        @(item.AssetType == "Table" ? "Bàn Bi-A"
+                        : item.AssetType == "Cue" ? "Cơ Bi-A"
+                        : item.AssetType == "Ball" ? "Bộ bi"
+                        : item.AssetType == "Light" ? "Đèn"
+                        : item.AssetType == "AirConditioner" ? "Điều hòa"
+                        : "Khác")
+                    </td>
+                    <td>
+                        @item.AssetName
+                        @if (item.BilliardTable != null)
+                        {
+                            <small>(@item.BilliardTable.TableCode)</small>
+                        }
+                    </td>
+                    <td>@item.IssueDescription</td>
+                    <td>@(item.ActionTaken ?? "-")</td>
+                    <td>@item.Cost.ToString("N0") VNĐ</td>
+                    <td>@(item.HandledByEmployee?.FullName ?? "-")</td>
+                    <td>
+                        @(item.Status == "Reported" ? "Đã báo sự cố"
+                        : item.Status == "InProgress" ? "Đang xử lý"
+                        : "Đã hoàn tất")
+                    </td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@item.MaintenanceId">Chi tiết</a> |
+                        <a asp-action="Edit" asp-route-id="@item.MaintenanceId">Cập nhật</a>
+                        @if (isAdmin)
+                        {
+                            <span> | </span>
+                            <form asp-action="Delete" asp-route-id="@item.MaintenanceId" method="post">
+                                <button type="submit" onclick="return confirm('Xác nhận xóa phiếu bảo trì này?');">Xóa</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+@if (totalPages > 1)
+{
+    <p>
+        Trang @currentPage / @totalPages :
+        @for (int i = 1; i <= totalPages; i++)
+        {
+            if (i == currentPage)
+            {
+                <strong>[@i]</strong>
+            }
+            else
+            {
+                <a asp-action="Index"
+                   asp-route-page="@i"
+                   asp-route-search="@ViewBag.Search"
+                   asp-route-assetType="@ViewBag.AssetType"
+                   asp-route-status="@ViewBag.Status"
+                   asp-route-fromDate="@ViewBag.FromDate"
+                   asp-route-toDate="@ViewBag.ToDate"
+                   asp-route-sort="@ViewBag.Sort">@i</a>
+            }
+            <span> </span>
+        }
+    </p>
+}

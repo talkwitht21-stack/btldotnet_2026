@@ -1,0 +1,53 @@
+@model Customer
+@{
+    ViewData["Title"] = "Thêm khách hàng mới";
+}
+
+<h2>Thêm khách hàng thành viên mới</h2>
+
+<div asp-validation-summary="All"></div>
+
+<form asp-action="Create" method="post">
+    <p>
+        <label asp-for="FullName"></label>:<br />
+        <input asp-for="FullName" size="40" />
+        <span asp-validation-for="FullName"></span>
+    </p>
+
+    <p>
+        <label asp-for="Phone"></label>:<br />
+        <input asp-for="Phone" />
+        <span asp-validation-for="Phone"></span>
+    </p>
+
+    <p>
+        <label asp-for="DateOfBirth"></label>:<br />
+        <input asp-for="DateOfBirth" type="date" />
+        <span asp-validation-for="DateOfBirth"></span>
+    </p>
+
+    <p>
+        <label asp-for="MemberTier"></label>:<br />
+        <select asp-for="MemberTier">
+            <option value="Standard">Thường (Standard)</option>
+            <option value="Silver">Hạng Bạc (Silver)</option>
+            <option value="Gold">Hạng Vàng (Gold)</option>
+            <option value="VIP">Hạng VIP</option>
+        </select>
+    </p>
+
+    <p>
+        <label asp-for="PreferencesNote"></label>:<br />
+        <textarea asp-for="PreferencesNote" rows="3" cols="45"></textarea>
+        <span asp-validation-for="PreferencesNote"></span>
+    </p>
+
+    <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-primary btn-sm">Lưu khách hàng</button>
+        <a asp-action="Index" class="btn btn-outline-light btn-sm">Hủy</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
